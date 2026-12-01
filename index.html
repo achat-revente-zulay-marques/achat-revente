@@ -294,7 +294,7 @@ function render(){
   var q=query.trim().toLowerCase();
   if(!db){m.appendChild(h("div",{class:"note",text:"Connexion en cours…"}))}
   if(view==="depenses"||view==="ventes"){chiffres(all,m);bar();return}
-  var list=filt(all,view);if(q)list=list.filter(function(i){return (i.name+" "+i.seller+" "+lieuTxt(i)+" "+i.lot+" "+i.couleur).toLowerCase().indexOf(q)>=0});
+  var list=filt(all,view);if(q)list=list.filter(function(i){return (i.name+" "+i.seller+" "+lieuTxt(i)+" "+i.lot+" "+i.couleur+" "+(i.order||"")+" "+(i.cat||"")+" "+(i.notes||"")+" "+(i.descr||"")).toLowerCase().indexOf(q)>=0});
   if(!list.length){m.appendChild(h("div",{class:"empty",text:"Rien à afficher ici pour le moment."}));bar();return}
   var groups;
   if(view==="valider"){groups=[["Du plus récent au plus ancien",list.sort(byDateDesc)]]}
