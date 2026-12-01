@@ -149,6 +149,16 @@ function save(it,patch){
   var id=it.id;
   extra[id]=Object.assign({},extra[id]||it,patch);return write("extra/"+id,extra[id]);
 }
+function relist(it){
+  var id="n"+Date.now()+Math.floor(Math.random()*1000),c=Object.assign({},it);
+  delete c.vars;delete c.del;
+  c.id=id;c.name=String(it.name||"").replace(/\s*\(vendu[^)]*\)\s*$/i,"");
+  c.vente=onLbc(it)?"En vente sur Leboncoin":"En vente sur Vinted";c.statut="En vente";
+  c.sold=0;c.qty=1;c.reel=null;c.lot="";
+  var d=new Date().toLocaleDateString("fr-FR");
+  c.notes=(it.notes?it.notes+"\n":"")+"Remis en vente le "+d+" (copie d'un article vendu)";
+  extra[id]=c;write("extra/"+id,c).then(function(){toast("Remis en vente : copie créée")});
+}
 function api(path,opt){
   opt=opt||{};opt.headers=Object.assign({"X-Code":CODE},opt.headers||{});
   return fetch(API+path,opt).then(function(r){
@@ -272,7 +282,7 @@ function row(it){
   }
   var r=h("div",{class:"row"+(sec==="achats"&&kind(it)?" k-"+kind(it):"")+(sec==="lbc"&&it.compte==="Nelson"?" acN":"")+(sec==="lbc"&&it.compte==="Zulay"?" acZ":"")},[]);
   if(selMode)r.appendChild(h("input",{class:"chk",type:"checkbox","aria-label":"Choisir "+it.name,checked:!!sel[it.id],onchange:function(){toggle(it.id)}}));
-  r.appendChild(th);r.appendChild(h("div",{style:"flex:1;min-width:0"},[info,ctl]));return r;
+  r.appendChild(th);r.appendChild(h("div",{style:"flex:1;min-width:0"},[info,ctl,(sec!=="achats"&&view==="vendus"&&isSold(it))?h("button",{class:"btn alt",type:"button",style:"margin-top:8px;width:100%","aria-label":"Remettre en vente : "+it.name,onclick:function(){relist(it)}},["Remettre en vente (copie)"]):null]));return r;
 }
 function toggle(id){if(sel[id])delete sel[id];else sel[id]=1;render()}
 function render(){
