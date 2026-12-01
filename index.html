@@ -223,6 +223,7 @@ function filt(all,v){
   }
 }
 function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
+function byDateDesc(a,b){return (b.date||"").localeCompare(a.date||"")||byName(a,b)}
 function byDate(a,b){return (a.date||"9999").localeCompare(b.date||"9999")||byName(a,b)}
 function group(list,keyf,sortf){var m={};list.forEach(function(i){var k=keyf(i)||"(vide)";(m[k]=m[k]||[]).push(i)});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"fr")}).map(function(k){return[k,m[k].sort(sortf)]})}
 function renderTabs(all){
@@ -296,9 +297,9 @@ function render(){
   var list=filt(all,view);if(q)list=list.filter(function(i){return (i.name+" "+i.seller+" "+lieuTxt(i)+" "+i.lot+" "+i.couleur).toLowerCase().indexOf(q)>=0});
   if(!list.length){m.appendChild(h("div",{class:"empty",text:"Rien à afficher ici pour le moment."}));bar();return}
   var groups;
-  if(view==="valider"){groups=[["Du plus ancien au plus récent",list.sort(byDate)]]}
+  if(view==="valider"){groups=[["Du plus récent au plus ancien",list.sort(byDateDesc)]]}
   else if(view==="lots"){groups=group(list,function(i){return i.lot},byName)}
-  else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDate)}
+  else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDateDesc)}
   else if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0){
     var by={};list.forEach(function(i){var k=kind(i)||"Autre";(by[k]=by[k]||[]).push(i)});
     groups=["Autre","Leboncoin","Vinted","Whatnot","Non précisé","Don"].filter(function(k){return by[k]}).map(function(k){return[k,by[k].sort(k==="Whatnot"?function(a,b){return (b.date||"").localeCompare(a.date||"")}:byName)]});
