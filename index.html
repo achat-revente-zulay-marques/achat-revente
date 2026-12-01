@@ -157,7 +157,8 @@ function relist(it){
   c.sold=0;c.qty=1;c.reel=null;c.lot="";
   var d=new Date().toLocaleDateString("fr-FR");
   c.notes=(it.notes?it.notes+"\n":"")+"Remis en vente le "+d+" (copie d'un article vendu)";
-  extra[id]=c;write("extra/"+id,c).then(function(){toast("Remis en vente : copie créée")});
+  extra[id]=c;try{copy(annonce(c))}catch(e){}
+  write("extra/"+id,c).then(function(){toast("Copie créée. L'annonce est copiée : va la coller sur "+(onLbc(it)?"Leboncoin":"Vinted"))});
 }
 function api(path,opt){
   opt=opt||{};opt.headers=Object.assign({"X-Code":CODE},opt.headers||{});
@@ -359,6 +360,7 @@ function makeLot(){
 function removeLot(){var all=merged();Object.keys(sel).forEach(function(id){var it=all.filter(function(x){return x.id===id})[0];if(it)save(it,{lot:""})});sel={};selMode=false;$("#selBtn").textContent="Choisir";render()}
 function opts(sel,list){return list.map(function(o){return h("option",{value:o,selected:o===sel,text:o||"(choisir)"})})}
 function annonce(it){
+  if(it.descr&&String(it.descr).trim())return it.name+"\n\n"+String(it.descr).trim();
   var l=[it.name];
   l.push("");
   if(it.etat)l.push("État : "+it.etat+".");
