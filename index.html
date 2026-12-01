@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achat-Revente</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173a62">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2420;--mut:#7a6f66;--line:#e8e0d6;--acc:#1f6fa8;--acc2:#e6f0f8;--warn:#b4531f;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px}
+h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 14px;min-height:44px}
+.btn.alt{background:var(--acc2);color:var(--acc)}
+.btn.red{background:#fbeae1;color:var(--warn)}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px;color:var(--ink)}
+textarea{min-height:70px}
+.search{margin:8px 0 6px}
+.sec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.sec button{border:2px solid var(--acc);border-radius:12px;padding:10px;min-height:46px;font-weight:700}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.ctl select,.ctl input{min-height:40px;padding:6px 8px;width:auto;flex:1;min-width:110px}
+.ctl label{font-size:12px;color:var(--mut)}
+.ctl select{flex:0 1 200px;max-width:200px}
+.eu{display:flex;align-items:center;gap:4px;flex:1;min-width:130px}
+.eu span{font-size:12px;color:var(--mut)}
+.eu b{font-weight:700}
+.fld{display:flex;flex-direction:column;gap:2px;flex:1;min-width:92px}
+.fld>span{font-size:12px;color:var(--mut)}
+.fld>b{font-size:18px;min-height:40px;display:flex;align-items:center}
+.mny{position:relative}
+.ctl .mny input{padding-right:26px;width:100%;max-width:none;min-width:0}
+.mny b{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-weight:700;pointer-events:none}
+.ctl .fld select,.ctl .fld input{width:100%;max-width:none;flex:none;min-width:0}
+body[data-sec=lbc] .row.acN{background:#f0f7ff}
+body[data-sec=lbc] .row.acZ{background:#fff4f8}
+.vctl{display:grid;grid-template-columns:1.35fr .6fr 1fr 1fr;gap:5px;margin-top:6px;align-items:end}
+.vctl .fld{min-width:0}
+.vctl .fld>span{font-size:11px;line-height:1.1}
+.vctl select,.vctl input{min-height:36px;padding:4px 6px;font-size:14px;width:100%;max-width:none;min-width:0;flex:none}
+.vctl .mny input{padding-right:18px}
+.vctl .mny b{right:5px;font-size:13px}
+.vctl.v3{grid-template-columns:1.3fr 1.1fr .7fr}
+.ctl2 .vctl.v3:last-child{grid-template-columns:1fr 1fr 1fr}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.cols3 .big{font-size:20px}
+.cols3 .sub{font-size:12px}
+.gal{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.gal .th{width:70px;height:70px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 13px;min-height:40px;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--tc,var(--acc));color:var(--tt,#fff);border-color:var(--tc,var(--acc))}
+#acc button{min-height:40px}
+[hidden]{display:none!important}
+.tabs .n{opacity:.7;font-size:13px;margin-left:4px}
+main{padding:8px 12px 110px;max-width:760px;margin:0 auto}
+h2{font-size:15px;margin:16px 4px 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;margin-bottom:8px}
+.th{flex:none;width:58px;height:58px;border-radius:10px;background:var(--acc2);display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;color:var(--acc);font-size:12px;padding:0}
+.row.k-Whatnot{border:3px solid #FFF351}
+.row.k-Whatnot .th{background:#FFF351;color:#111;border:2px solid #111}
+.row.k-Vinted{border:3px solid #007782}
+.row.k-Vinted .th{background:#007782;color:#fff}
+.row.k-Leboncoin{border:3px solid #EC5A13}
+.row.k-Leboncoin .th{background:#EC5A13;color:#fff}
+.row.k-Don{border:3px solid #db2777}
+.row.k-Don .th{background:#db2777;color:#fff}
+.row.k-Autre{border:3px solid #7c3aed}
+.row.k-Autre .th{background:#7c3aed;color:#fff}
+.th img{width:100%;height:100%;object-fit:cover}
+body[data-sec=lbc] .row:not([class*=" k-"]){border:3px solid #EC5A13}
+body[data-sec=lbc] .row:not([class*=" k-"]) .th{background:#EC5A13;color:#fff}
+body[data-sec=vinted] .row:not([class*=" k-"]){border:3px solid #007782}
+body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff}
+.info{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--mut);margin-top:2px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-right:4px}
+.chip.o{background:#fbeae1;color:var(--warn)}
+.chk{flex:none;width:26px;height:26px;min-height:0;padding:0}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.bar .btn{flex:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{display:flex;gap:10px;align-items:center}
+.photo .th{width:84px;height:84px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2a2420;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:30}
+.big{font-size:26px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{background:#fff7e0;border:1px solid #f0dca0;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.vrow{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:8px 0;display:grid;gap:6px}
+.vrow input{width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><img src="logo.png" alt="Logo Achat-Revente" width="40" height="40" style="border-radius:50%;flex:none"><h1>Achat-Revente</h1><button class="btn alt" id="selBtn">Choisir</button><button class="btn" id="addBtn">+ Ajouter</button></div>
+  <div class="sec" id="sec" role="group" aria-label="Sections"></div>
+  <div class="sec" id="acc" role="group" aria-label="Comptes Leboncoin" hidden></div>
+  <input class="search" id="q" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit">
+  <div class="tabs" id="tabs" role="group" aria-label="Vues"></div>
+</header>
+<main id="main"></main>
+<div class="bar" id="bar" hidden></div>
+<div id="layer"></div>
+<script id="boot" type="application/json">{}</script>
+<script>
+(function(){
+"use strict";
+var CATS=["À classer","Accessoires","Alimentation","Beauté","Bricolage","Chaussettes","Chaussures","Cuisine et vaisselle","Entretien et ménager","Informatique","Jeux vidéo","Linge de maison","Maison","Parfums","Vêtements","Vinyles et musique","Autre"];
+var ETATS=["","Neuf avec étiquette","Neuf sans étiquette","Neuf","Très bon état","Bon état","Satisfaisant"];
+var VENTES=["Pas encore en vente","À publier sur Vinted","En vente sur Vinted","Vendu sur Vinted","Expédié (Vinted)","Gardé","En vente sur Leboncoin","Vendu sur Leboncoin","À publier sur Leboncoin"];
+var API="https://achat-revente-relais.les-essences-parfumees-d-aphrodite.workers.dev",CODE="",pend=0,base=[],edits={},extra={},db=null,sec="achats",view="tout",query="",selMode=false,sel={},queue={};
+var STATUTS=["À recevoir","En stock","Pas en stock","Gardé pour nous","À publier sur Vinted","À publier sur Leboncoin","À publier (autre)","En vente sur Vinted","En vente sur Leboncoin","En vente (autre)","Archiver"];
+var PL={"À publier sur Vinted":["À mettre en vente","À publier sur Vinted"],"À publier sur Leboncoin":["À mettre en vente","À publier sur Leboncoin"],"À publier (autre)":["À mettre en vente","Pas encore en vente"],"En vente sur Vinted":["En vente","En vente sur Vinted"],"En vente sur Leboncoin":["En vente","En vente sur Leboncoin"],"En vente (autre)":["En vente","Pas encore en vente"]};
+function statutAch(it){var s=statut(it);if(isSold(it))return it.vente;if(s==="À mettre en vente"||s==="En vente"){var p=it.vente.indexOf("Vinted")>=0?" sur Vinted":(it.vente.indexOf("Leboncoin")>=0?" sur Leboncoin":" (autre)");return (s==="En vente"?"En vente":"À publier")+p}return s}
+function shortV(o){return o.replace(" sur Vinted","").replace(" sur Leboncoin","").replace("Expédié (Vinted)","Expédié")}
+function imgSrc(x){return /^[a-f0-9]{32}$/.test(x)?API+"/photo/"+x:x}
+function lieu(it){return it.lieu!=null?it.lieu:(it.src==="Whatnot"?"Whatnot":"")}
+var LIEUX=["Whatnot","Vinted","Leboncoin","Autre","Don"];
+function kind(it){var l=lieu(it);if(!l)return "";return LIEUX.indexOf(l)>=0?l:"Autre"}
+function lieuTxt(it){var k=kind(it);if(k!=="Autre")return k;var o=it.ou||(lieu(it)!=="Autre"?lieu(it):"");return o?"Autre : "+o:"Autre"}
+var VV=["À publier sur Vinted","En vente sur Vinted","Vendu sur Vinted","Expédié (Vinted)"];
+var LL=["En vente sur Leboncoin","Vendu sur Leboncoin"];
+var SECC={achats:["#1f6fa8","#fff","#1f6fa8"],vinted:["#007782","#fff","#007782"],lbc:["#EC5A13","#fff","#EC5A13"]};
+function VL(){return sec==="lbc"?LL:VV}
+function onLbc(i){return i.vente.indexOf("Leboncoin")>=0}
+var lbcAcc="Tous";
+function accOK(i){return sec!=="lbc"||lbcAcc==="Tous"||i.compte===lbcAcc}
+function inSec(i){return (sec==="lbc"?onLbc(i):!onLbc(i))&&accOK(i)}
+var $=function(s){return document.querySelector(s)};
+function h(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){var v=attrs[k];if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function toast(t){var o=h("div",{class:"toast",text:t,role:"status"});document.body.appendChild(o);setTimeout(function(){o.remove()},2200)}
+function merged(){var out=[];base.forEach(function(b){var e=edits[b.id];var it=Object.assign({},b,e||{});if(!it.del)out.push(it)});Object.keys(extra).forEach(function(k){var it=extra[k];if(!it.del)out.push(it)});return out}
+function reste(it){return Math.max(0,(+it.qty||0)-(+it.sold||0))}
+function eur(n){return (n==null||n==="")?"":(Math.round(n*100)/100).toLocaleString("fr-FR")+" €"}
+function save(it,patch){
+  var id=it.id;
+  extra[id]=Object.assign({},extra[id]||it,patch);return write("extra/"+id,extra[id]);
+}
+function api(path,opt){
+  opt=opt||{};opt.headers=Object.assign({"X-Code":CODE},opt.headers||{});
+  return fetch(API+path,opt).then(function(r){
+    if(r.status===401){login(true);throw {code:401}}
+    return r.json().then(function(j){if(!r.ok)throw {code:r.status,msg:j&&j.erreur};return j})
+  });
+}
+function write(path,data){
+  if(!db){toast("Connexion en cours, réessaie dans un instant");render();return Promise.resolve()}
+  pend++;
+  var p=(queue[path]||Promise.resolve()).then(function(){return api("/item",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:data})})}).then(function(){},function(e){if(e&&e.code===401)return;toast(e&&e.code===413?"Fiche trop longue : raccourcis le texte":"Enregistrement impossible : vérifie ta connexion")}).then(function(){pend--});
+  queue[path]=p;render();return p;
+}
+/* ---------- vues ---------- */
+var TABS={achats:[["tout","Tous les produits"],["valider","À recevoir"],["stock","En stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"],["vendeurs","Vendeurs"],["depenses","Bilan"]],vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
+function statut(it){
+  if(it.statut==="En stock"&&reste(it)===0&&(+it.qty||0)>0)return "Pas en stock";
+  if(it.statut&&it.statut!=="Terminé"&&it.statut!=="Supprimer")return it.statut==="À vendre"?"En vente":it.statut;
+  if(it.statut==="Terminé")return "Pas en stock";
+  if(it.src==="Whatnot"&&!it.recu)return "À recevoir";
+  if(it.vente==="Gardé")return "Gardé pour nous";
+  if(it.vente.indexOf("À publier")===0)return "À mettre en vente";
+  if(VV.indexOf(it.vente)>=0||LL.indexOf(it.vente)>=0)return "En vente";
+  if(reste(it)===0&&(+it.qty||0)>0)return "Pas en stock";
+  return "En stock";
+}
+function confirmBox(txt,yes){
+  var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[h("div",{class:"sheet"},[h("h2",{text:txt}),h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove();render()}},["Non, garder"]),h("button",{class:"btn red",type:"button",onclick:function(){ov.remove();yes()}},["Oui, supprimer"])])])]);
+  $("#layer").appendChild(ov);
+}
+function tryDelete(it){
+  if(reste(it)>0){toast("Il reste "+reste(it)+" en stock : je ne supprime pas. Mets « Pas en stock » pour le garder.");render();return Promise.resolve()}
+  confirmBox("Supprimer « "+it.name+" » de la liste ?",function(){save(it,{del:true}).then(function(){toast("Produit supprimé")})});
+  return Promise.resolve();
+}
+function setStatut(it,s){
+  if(s==="Supprimer")return tryDelete(it);
+  if(s==="Archiver")return save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")});
+  if(PL[s])return save(it,{statut:PL[s][0],vente:PL[s][1],recu:true});
+  if(/^(Vendu|Expédi)/.test(s)){render();return Promise.resolve()}
+  var p={statut:s};
+  if(s==="À recevoir")p.recu=false;
+  else{p.recu=true}
+  if(s==="À mettre en vente"&&(it.vente==="Pas encore en vente"||it.vente==="Gardé"||it.vente.indexOf("En vente")===0))p.vente=(it.vente.indexOf("Leboncoin")>=0?"À publier sur Leboncoin":"À publier sur Vinted");
+  if(s==="En vente"&&it.vente.indexOf("En vente")!==0)p.vente="En vente sur Vinted";
+  if(s==="Gardé pour nous")p.vente="Gardé";
+  if((s==="En stock"||s==="Pas en stock")&&(it.vente==="Gardé"||it.vente.indexOf("À publier")===0))p.vente="Pas encore en vente";
+  return save(it,p);
+}
+function isSold(it){return it.vente==="Vendu sur Vinted"||it.vente==="Expédié (Vinted)"||it.vente==="Vendu sur Leboncoin"}
+function filt(all,v){
+  switch(v){
+    case"valider":return all.filter(function(i){return statut(i)==="À recevoir"});
+    case"stock":return all.filter(function(i){return statut(i)==="En stock"});
+    case"garde":return all.filter(function(i){return statut(i)==="Gardé pour nous"});
+    case"archive":return sec==="achats"?all.filter(function(i){var t=statut(i);return t==="Pas en stock"||t==="Archivé"}):all.filter(inSec);
+    case"publier":return all.filter(function(i){return i.vente===VL()[0]&&accOK(i)});
+    case"vente":return all.filter(function(i){return i.vente.indexOf("En vente")===0&&inSec(i)});
+    case"vendus":return all.filter(function(i){return (isSold(i)||(+i.sold||0)>0)&&inSec(i)});
+    case"lots":return all.filter(function(i){return i.lot});
+    default:return sec==="achats"?all.filter(function(i){var t=statut(i);return t!=="Pas en stock"&&t!=="Archivé"}):all;
+  }
+}
+function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
+function byDate(a,b){return (a.date||"9999").localeCompare(b.date||"9999")||byName(a,b)}
+function group(list,keyf,sortf){var m={};list.forEach(function(i){var k=keyf(i)||"(vide)";(m[k]=m[k]||[]).push(i)});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"fr")}).map(function(k){return[k,m[k].sort(sortf)]})}
+function renderTabs(all){
+  var S=$("#sec");S.textContent="";
+  [["achats","Achats"],["vinted","Ventes Vinted"],["lbc","Ventes Leboncoin"]].forEach(function(x){var sc=SECC[x[0]],on=sec===x[0];S.appendChild(h("button",{type:"button",style:"border-color:"+sc[0]+";background:"+(on?sc[0]:"#fff")+";color:"+(on?sc[1]:sc[2]),"aria-pressed":on?"true":"false",onclick:function(){sec=x[0];view=TABS[sec][0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},[x[1]]))});
+  $("#selBtn").hidden=(sec!=="achats");
+  var A=$("#acc");A.textContent="";A.hidden=(sec!=="lbc");
+  if(sec==="lbc")["Tous","Nelson","Zulay"].forEach(function(n){var on=lbcAcc===n,c=SECC.lbc;A.appendChild(h("button",{type:"button",style:"border-color:"+c[0]+";background:"+(on?c[0]:"#fff")+";color:"+(on?c[1]:c[2]),"aria-pressed":on?"true":"false",onclick:function(){lbcAcc=n;render()}},[n==="Tous"?"Tous":n]))});
+  $("#tabs").style.setProperty("--tc",SECC[sec][0]);$("#tabs").style.setProperty("--tt",SECC[sec][1]);
+  var t=$("#tabs");t.textContent="";
+  TABS[sec].forEach(function(x){
+    var n="";if(["valider","stock","garde","archive","publier","vente","vendus","lots"].indexOf(x[0])>=0)n=filt(all,x[0]).length;
+    t.appendChild(h("button",{type:"button","aria-pressed":view===x[0]?"true":"false",onclick:function(){view=x[0];render()}},[x[1],n!==""?h("span",{class:"n",text:String(n)}):null]))});
+}
+function estTxt(it){var a=[],w=it.estSrc?" ("+it.estSrc+")":"";if(it.estMin!=null)a.push("moins cher trouvé "+eur(it.estMin)+w);if(it.estMax!=null)a.push("plus cher "+eur(it.estMax)+w);if(it.est!=null)a.push("mon estimation "+eur(it.est));return a.join(" · ")}
+function fld(t,el,money,st){return h("div",{class:"fld",style:st||""},[h("span",{text:t}),money?h("div",{class:"mny"},[el,h("b",{text:"€"})]):el])}
+function thumbOf(it){var p=(it.photos&&it.photos[0])||it.photo;return p}
+function row(it){
+  var p=thumbOf(it);
+  var th=h("button",{class:"th",type:"button","aria-label":"Photos de "+it.name,onclick:function(){openSheet(it.id)}},[p?h("img",{src:imgSrc(p),alt:"",referrerpolicy:"no-referrer",loading:"lazy"}):h("span",{text:"+ photo"})]);
+  var s=[];
+  if(sec==="achats"){
+    if(it.src==="Whatnot"&&it.achat!=null)s.push("payé "+eur((+it.achat||0)+(+it.frais||0)));
+    if(kind(it))s.push(kind(it)==="Don"?"Don":"Acheté chez : "+lieuTxt(it));if(it.seller&&it.seller!==lieu(it))s.push(it.seller);if(it.date)s.push(it.date.split("-").reverse().join("/"));
+    if(it.lot)s.push("lot : "+it.lot);if(it.couleur)s.push(it.couleur);if(it.vars&&it.vars.length)s.push("détail : "+it.vars.map(function(v){return (v.d||"")+(v.c?" "+v.c:"")+" ("+Math.max(0,(+v.q||0)-(+v.s||0))+")"}).join(", "));
+    if((+it.sold||0)>0)s.push("vendu "+it.sold+", reste "+reste(it));
+  }else{
+    var et=estTxt(it);if(et)s.push(et);
+    
+    if(it.lot)s.push("lot : "+it.lot);
+  }
+  if(it.cat)s.unshift(it.cat);
+  var info=h("button",{class:"info",type:"button",onclick:function(){selMode?toggle(it.id):openSheet(it.id)}},[h("div",{class:"nm",text:it.name}),h("div",{class:"sub",text:s.join(" · ")})]);
+  var ctl=h("div",{class:"ctl"},[]);
+  if(sec==="achats"){
+    var sl=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){setStatut(it,sl.value)}},STATUTS.concat(STATUTS.indexOf(statutAch(it))<0?[statutAch(it)]:[]).map(function(o){return h("option",{value:o,selected:o===statutAch(it),text:o})}));
+    var q=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(it.qty==null?"":it.qty),"aria-label":"Quantité achetée de "+it.name,style:"max-width:84px;min-width:70px;flex:none",onchange:function(){save(it,{qty:num(q.value)||0})}});
+    var la=h("select",{"aria-label":"Acheté chez, pour "+it.name,onchange:function(){var v=la.value;save(it,{lieu:v,ou:v==="Autre"?(it.ou||""):""});if(v==="Autre")ask("Où l'as-tu acheté ?",it.ou||"",function(o){save(it,{lieu:"Autre",ou:(o||"").trim()})})}},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));
+    function pf(k,t){var i=h("input",{type:"number",inputmode:"decimal",step:"0.01",value:it[k]==null?"":String(it[k]),"aria-label":t+" de "+it.name,onchange:function(){var o={};o[k]=num(i.value);save(it,o)}});return fld(t,i,true)}
+    var sq2=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(reste(it)),"aria-label":"Stock : "+it.name,onchange:function(){save(it,{qty:(+it.sold||0)+(num(sq2.value)||0)})}});
+    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),
+      h("div",{style:"font-size:12px;color:var(--mut);margin-top:6px"},["Prix trouvés"+(it.estSrc?" sur "+it.estSrc:"")+" :"]),
+      h("div",{class:"vctl v3"},[pf("estMin","Mini"),pf("estMax","Maxi"),pf("est","Estimé")])]);
+  }else{
+    var curV=(statut(it)==="Archivé")?"Archivé":it.vente;
+    var vopts=VL().filter(function(o){return o.indexOf("À publier")!==0&&o.indexOf("Expédi")!==0}).concat(["Archivé"]);
+    var vs=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){var v=vs.value;
+      if(v==="Archivé"){save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans Archivé")});return}
+      if(v.indexOf("Vendu")===0&&reste(it)>0){render();sellOne(it,{remove:function(){}});return}
+      var p={vente:v};if(it.statut==="Archivé"||v.indexOf("En vente")===0)p.statut="En vente";save(it,p)}},
+      vopts.concat(vopts.indexOf(curV)<0?[curV]:[]).map(function(o){return h("option",{value:o,selected:o===curV,text:shortV(o)})}));
+    var pv=h("input",{type:"number",inputmode:"decimal",step:"0.01",placeholder:"Mis à (€)",value:it.prevu==null?"":String(it.prevu),"aria-label":"Prix de mise en vente",onchange:function(){save(it,{prevu:num(pv.value)})}});
+    var pr=h("input",{type:"number",inputmode:"decimal",step:"0.01",placeholder:"Vendu à (€)",value:it.reel==null?"":String(it.reel),"aria-label":"Prix vendu",onchange:function(){save(it,{reel:num(pr.value)})}});
+    function eu(t,inp){return h("div",{class:"eu"},[h("span",{text:t}),inp,h("b",{text:"€"})])}
+    var sq=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(reste(it)),"aria-label":"En stock : "+it.name,onchange:function(){save(it,{qty:(+it.sold||0)+(num(sq.value)||0)})}});
+    pv.placeholder="";pr.placeholder="";ctl=h("div",{class:"vctl"},[fld("Statut",vs),fld("En stock",sq),fld("Mis en vente à",pv,true),fld("Vendu à",pr,true)]);
+  }
+  var r=h("div",{class:"row"+(sec==="achats"&&kind(it)?" k-"+kind(it):"")+(sec==="lbc"&&it.compte==="Nelson"?" acN":"")+(sec==="lbc"&&it.compte==="Zulay"?" acZ":"")},[]);
+  if(selMode)r.appendChild(h("input",{class:"chk",type:"checkbox","aria-label":"Choisir "+it.name,checked:!!sel[it.id],onchange:function(){toggle(it.id)}}));
+  r.appendChild(th);r.appendChild(h("div",{style:"flex:1;min-width:0"},[info,ctl]));return r;
+}
+function toggle(id){if(sel[id])delete sel[id];else sel[id]=1;render()}
+function render(){
+  document.body.setAttribute("data-sec",sec);
+  var all=merged().filter(function(i){return sec==="achats"?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
+  if(sec==="vinted")all=all.filter(function(i){return view==="publier"||view==="vente"||view==="vendus"||view==="ventes"?true:true});
+  renderTabs(all);var m=$("#main");m.textContent="";
+  var q=query.trim().toLowerCase();
+  if(!db){m.appendChild(h("div",{class:"note",text:"Connexion en cours…"}))}
+  if(view==="depenses"||view==="ventes"){chiffres(all,m);bar();return}
+  var list=filt(all,view);if(q)list=list.filter(function(i){return (i.name+" "+i.seller+" "+lieuTxt(i)+" "+i.lot+" "+i.couleur).toLowerCase().indexOf(q)>=0});
+  if(!list.length){m.appendChild(h("div",{class:"empty",text:"Rien à afficher ici pour le moment."}));bar();return}
+  var groups;
+  if(view==="valider"){groups=[["Du plus ancien au plus récent",list.sort(byDate)]]}
+  else if(view==="lots"){groups=group(list,function(i){return i.lot},byName)}
+  else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDate)}
+  else if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0){
+    var by={};list.forEach(function(i){var k=kind(i)||"Autre";(by[k]=by[k]||[]).push(i)});
+    groups=["Autre","Leboncoin","Vinted","Whatnot","Non précisé","Don"].filter(function(k){return by[k]}).map(function(k){return[k,by[k].sort(k==="Whatnot"?function(a,b){return (b.date||"").localeCompare(a.date||"")}:byName)]});
+  }
+  else groups=group(list,function(i){return i.cat},byName);
+  groups.forEach(function(g){m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+g[1].length+")"}));
+    var lastc=null;g[1].forEach(function(i){
+      if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0&&false){var n=g[1].filter(function(x){return x.cat===i.cat}).length;m.appendChild(h("div",{style:"font-weight:700;margin:10px 2px 4px;color:var(--ink)",text:i.cat+" ("+n+")"}))}
+      m.appendChild(row(i))})});
+  bar();
+}
+function chiffres(all,m){
+  function c(t,v,s){return h("div",{class:"card"},[h("div",{class:"sub",text:t}),h("div",{class:"big",text:v}),s?h("div",{class:"sub",text:s}):null])}
+  var wn=all.filter(function(i){return i.src==="Whatnot"});
+  var dep=wn.reduce(function(a,i){return a+(+i.achat||0)+(+i.frais||0)},0);
+  var enc=all.reduce(function(a,i){return a+(+i.reel||0)},0);
+  if(view==="depenses"){
+    var base=merged().filter(function(i){return !i.gratuit});
+    var st=base.reduce(function(a,i){return a+(statut(i)==="En stock"||statut(i)==="En vente"||statut(i)==="À mettre en vente"?reste(i):0)},0);
+    var D={Leboncoin:0,Vinted:0,Whatnot:0};
+    base.forEach(function(i){var k=kind(i);if(D[k]!==undefined)D[k]+=(+i.achat||0)+(+i.frais||0)});
+    var B={Leboncoin:0,Vinted:0,Autres:0};
+    merged().forEach(function(i){var r=+i.reel||0;if(!r)return;if(onLbc(i))B.Leboncoin+=r;else if(i.vente.indexOf("Vinted")>=0)B.Vinted+=r;else B.Autres+=r});
+    function tri(t,o){return h("div",{class:"card"},[h("h2",{text:t,style:"text-align:center;margin:0 0 8px"}),h("div",{class:"cols3"},o.map(function(x){return h("div",{},[h("div",{class:"big",text:eur(x[1])}),h("div",{class:"sub",text:x[0]})])}))])}
+    m.appendChild(h("div",{class:"card"},[h("h2",{text:"En stock",style:"text-align:center;margin:0 0 8px"}),h("div",{class:"big",style:"text-align:center",text:String(st)}),h("div",{class:"sub",style:"text-align:center",text:"pièce(s) encore à vendre"})]));
+    m.appendChild(tri("Dépenses (frais de port compris)",[["Leboncoin",D.Leboncoin],["Vinted",D.Vinted],["Whatnot",D.Whatnot]]));
+    m.appendChild(tri("Bénéfices (encaissé)",[["Leboncoin",B.Leboncoin],["Vinted",B.Vinted],["Autres",B.Autres]]));
+    var nr=wn.filter(function(i){return statut(i)==="À recevoir"}).length;
+    if(nr)m.appendChild(h("div",{class:"note",text:nr+" achat(s) Whatnot à recevoir : dans « À recevoir », passe-les en « En stock » quand le colis est arrivé."}));
+  }else{
+    all=all.filter(inSec);enc=all.reduce(function(a,i){return a+(+i.reel||0)},0);var nv=all.filter(isSold).length,ne=all.filter(function(i){return i.vente.indexOf("En vente")===0}).length;
+    m.appendChild(h("div",{class:"cols"},[c(sec==="lbc"?"Encaissé sur Leboncoin":"Encaissé sur Vinted",eur(enc),"prix réellement vendus notés"),c("Articles vendus",String(nv)),c("Articles en vente",String(ne))]));
+    m.appendChild(h("div",{class:"note",text:"Pour chaque article vendu, note le prix réellement encaissé dans « Vendu à (€) », car Vinted ne l'affiche pas sur le profil."}));
+  }
+}
+function bar(){
+  var b=$("#bar");b.textContent="";var n=Object.keys(sel).length;
+  if(!selMode){b.hidden=true;return}
+  b.hidden=false;
+  b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:makeLot},["Faire un lot ("+n+")"]));
+  b.appendChild(h("button",{class:"btn alt",type:"button",disabled:!n,onclick:removeLot},["Sortir du lot"]));
+  b.appendChild(h("button",{class:"btn alt",type:"button",onclick:function(){selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},["Fermer"]));
+}
+/* ---------- fenêtres ---------- */
+function ask(title,def,ok){
+  var inp=h("input",{type:"text",value:def||"","aria-label":title});
+  var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[h("div",{class:"sheet"},[h("h2",{text:title}),inp,h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Annuler"]),h("button",{class:"btn",type:"button",onclick:function(){var v=inp.value.trim();ov.remove();ok(v)}},["Valider"])])])]);
+  $("#layer").appendChild(ov);setTimeout(function(){inp.focus()},50);
+}
+function makeLot(){
+  var ids=Object.keys(sel);var all=merged();
+  var names=all.filter(function(i){return sel[i.id]}).map(function(i){return i.couleur}).filter(Boolean);
+  ask("Nom du lot (ex. Chaussettes lot 1)","",function(v){if(!v)return;var all2=merged();var ps=[];ids.forEach(function(id){var it=all2.filter(function(x){return x.id===id})[0];if(it)ps.push(save(it,{lot:v}))});sel={};selMode=false;$("#selBtn").textContent="Choisir";toast("Lot « "+v+" » créé");render()});
+}
+function removeLot(){var all=merged();Object.keys(sel).forEach(function(id){var it=all.filter(function(x){return x.id===id})[0];if(it)save(it,{lot:""})});sel={};selMode=false;$("#selBtn").textContent="Choisir";render()}
+function opts(sel,list){return list.map(function(o){return h("option",{value:o,selected:o===sel,text:o||"(choisir)"})})}
+function annonce(it){
+  var l=[it.name];
+  l.push("");
+  if(it.etat)l.push("État : "+it.etat+".");
+  if(it.couleur)l.push("Couleur : "+it.couleur+".");
+  if(it.lot)l.push("Vendu en lot : "+it.lot+".");
+  l.push("Photos de l'article réel. Envoi soigné.");
+  l.push("N'hésite pas à me poser tes questions.");
+  return l.join("\n");
+}
+function openSheet(id){
+  var it=merged().filter(function(x){return x.id===id})[0];if(!it)return;
+  var f={};
+  function inp(k,type,extra){var e=h("input",Object.assign({type:type||"text",value:it[k]==null?"":it[k]},extra||{}));f[k]=e;return e}
+  function sel_(k,list){var cur=k==="statut"?statutAch(it):it[k];var e=h("select",{},opts(cur,(cur&&list.indexOf(cur)<0)?list.concat([cur]):list));f[k]=e;return e}
+  var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}});
+  var photos=(it.photos&&it.photos.slice())||(it.photo?[it.photo]:[]);
+  var gal=h("div",{class:"gal"},photos.map(function(pid,ix){return h("button",{class:"th",type:"button","aria-label":"Retirer la photo "+(ix+1),onclick:function(){photos.splice(ix,1);save(it,{photos:photos,photo:""}).then(function(){ov.remove();openSheet(id)})}},[h("img",{src:imgSrc(pid),alt:"Photo "+(ix+1),referrerpolicy:"no-referrer"})])}));
+  var file=h("input",{type:"file",accept:"image/*",multiple:true,style:"position:absolute;width:1px;height:1px;opacity:0;overflow:hidden","aria-label":"Choisir des photos"});
+  file.addEventListener("change",function(){var fls=[].slice.call(file.files||[]);if(!fls.length)return;
+    function toData(bl){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ko()};r.readAsDataURL(bl)})}
+    function put(fl){return shrink(fl).then(function(bl){return api("/photo",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:bl}).then(function(r){return r.id})})}
+    var n=0,tot=fls.length;toast("Envoi de la photo 1 sur "+tot+"…");
+    fls.reduce(function(pr,fl){return pr.then(function(){return put(fl)}).then(function(pid){photos.push(pid);n++;if(n<tot)toast("Envoi de la photo "+(n+1)+" sur "+tot+"…")})},Promise.resolve()).then(function(){return save(it,{photos:photos,photo:""})}).then(function(){toast(n+" photo(s) enregistrée(s)");ov.remove();openSheet(id)}).catch(function(e){toast(e&&e.code===501?"Photos pas encore activées (réglage Cloudflare à faire)":"La photo n'a pas pu être enregistrée"+(e&&e.code?" ("+e.code+")":""))});file.value=""});
+  var photoBtn=h("label",{class:"btn alt",style:"display:block;text-align:center;cursor:pointer;position:relative;margin-top:8px"},["Ajouter des photos",file]);
+  var thumb=h("div",{},[gal,photoBtn,photos.length?h("div",{class:"sub",text:"Touche une photo pour la retirer."}):null]);
+  var reste_=h("div",{class:"sub",text:"Reste en stock : "+reste(it)});
+  var vrows=[];
+  var vbox=h("div",{class:"vbox"},[]);
+  function recalc(){var q=0,so=0;vrows.forEach(function(r){q+=num(r.q.value)||0;so+=num(r.s.value)||0;r.rs.textContent="reste "+Math.max(0,(num(r.q.value)||0)-(num(r.s.value)||0))});if(vrows.length&&f.qty&&f.sold){f.qty.value=q;f.sold.value=so;reste_.textContent="Reste en stock : "+Math.max(0,q-so)}}
+  function addVar(v){v=v||{};var r={};
+    r.d=h("input",{type:"text",value:v.d||"",placeholder:"Description (ex. chaussettes Super Nana)","aria-label":"Description"});
+    r.c=h("input",{type:"text",value:v.c||"",placeholder:"Couleur (ex. rose)","aria-label":"Couleur"});
+    r.q=h("input",{type:"number",inputmode:"numeric",min:"0",value:v.q==null?"":v.q,placeholder:"0","aria-label":"Reçues"});
+    r.s=h("input",{type:"number",inputmode:"numeric",min:"0",value:v.s==null?"":v.s,placeholder:"0","aria-label":"Vendues"});
+    r.rs=h("div",{class:"sub"});
+    [r.q,r.s].forEach(function(e){e.addEventListener("input",recalc)});
+    r.box=h("div",{class:"vrow"},[r.d,r.c,h("div",{class:"g2"},[h("div",{},[h("label",{text:"Reçues"}),r.q]),h("div",{},[h("label",{text:"Vendues"}),r.s])]),r.rs,h("button",{class:"btn alt",type:"button",onclick:function(){var ix=vrows.indexOf(r);if(ix>=0)vrows.splice(ix,1);r.box.remove();recalc()}},["Retirer cette ligne"])]);
+    vrows.push(r);vbox.appendChild(r.box);recalc()}
+  (it.vars||[]).forEach(addVar);
+  var vwrap=h("div",{},[h("label",{text:"Détail du lot (couleurs, modèles) : le stock se calcule tout seul"}),vbox,h("button",{class:"btn alt",type:"button",onclick:function(){addVar({})}},["+ Ajouter une ligne au détail"])]);
+  var sheet=h("div",{class:"sheet"},[
+    h("div",{style:"position:sticky;top:-14px;z-index:5;display:flex;justify-content:flex-end;background:#fff;padding:2px 0 6px"},[h("button",{class:"btn alt",type:"button","aria-label":"Fermer la fiche",style:"width:44px;min-height:44px;padding:0;font-size:24px;line-height:1",onclick:function(){ov.remove()}},["✕"])]),
+    thumb,
+    h("label",{text:"Nom du produit"}),inp("name"),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Catégorie"}),sel_("cat",CATS),(function(){var e=h("input",{type:"text",placeholder:"Précise la catégorie",style:"margin-top:6px"});e.hidden=(f.cat.value!=="Autre");f.catAutre=e;f.cat.addEventListener("change",function(){e.hidden=(f.cat.value!=="Autre")});return e})()]),h("div",{},[h("label",{text:"État"}),sel_("etat",ETATS)])]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Quantité achetée (au total)"}),inp("qty","number",{inputmode:"numeric",min:"0"})]),h("div",{},[h("label",{text:"Déjà vendues"}),inp("sold","number",{inputmode:"numeric",min:"0"})])]),
+    reste_,vwrap,
+    h("label",{text:"Acheté chez"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));if(!kind(it))e.value="";f.lieu=e;e.addEventListener("change",function(){f.ou.parentNode.hidden=(e.value!=="Autre")});return e})(),
+    (function(){var w=h("div",{},[h("label",{text:"Précise où tu l'as acheté"}),(function(){var e=h("input",{type:"text",value:it.ou||(kind(it)==="Autre"&&lieu(it)!=="Autre"?lieu(it):""),placeholder:"Magasin, vide-grenier, site…"});f.ou=e;return e})()]);w.hidden=(kind(it)!=="Autre");return w})(),
+    h("label",{text:"Statut dans les achats"}),sel_("statut",STATUTS),(function(){var e=sel_("vente",VENTES);e.hidden=true;return e})(),
+    h("label",{text:"Compte Leboncoin"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Aucun"}),h("option",{value:"Nelson",selected:it.compte==="Nelson",text:"Nelson"}),h("option",{value:"Zulay",selected:it.compte==="Zulay",text:"Zulay"})]);f.compte=e;return e})(),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Prix de mise en vente (€)"}),inp("prevu","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Prix vente réel encaissé (€)"}),inp("reel","number",{inputmode:"decimal",step:"0.01"})])]),
+    h("label",{text:"Estimation du prix (à vérifier)"}),h("label",{text:"Prix trouvés sur"}),sel_("estSrc",["","Vinted","Leboncoin","Estimation","Autre"]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Le moins cher trouvé (€)"}),inp("estMin","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Le plus cher trouvé (€)"}),inp("estMax","number",{inputmode:"decimal",step:"0.01"})])]),
+    h("label",{text:"Prix estimé pour moi (€)"}),inp("est","number",{inputmode:"decimal",step:"0.01"}),
+    h("div",{class:"g2",style:"margin-top:10px"},[h("button",{class:"btn alt",type:"button",onclick:function(){sellOne(it,ov)}},["Vendu 1 pièce"]),h("button",{class:"btn alt",type:"button",onclick:function(){copy(annonce(readItem(it,f)))}},["Copier l'annonce"])]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Lot"}),inp("lot")]),h("div",{},[h("label",{text:"Couleur"}),inp("couleur")])]),
+    it.src==="Whatnot"?h("div",{class:"g2"},[h("div",{},[h("label",{text:"Prix payé (€)"}),inp("achat","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Frais de port (€)"}),inp("frais","number",{inputmode:"decimal",step:"0.01"})])]):null,
+    it.src==="Whatnot"?h("label",{style:"display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px"},[(function(){var c=h("input",{type:"checkbox",checked:!!it.recu,style:"width:26px;height:26px;min-height:0"});f.recu=c;return c})(),"Colis reçu"]):null,
+    h("label",{style:"display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px"},[(function(){var c=h("input",{type:"checkbox",checked:!!it.gratuit,style:"width:26px;height:26px;min-height:0"});f.gratuit=c;return c})(),"Pas acheté (gratuit, vide-appartement…) : ne pas le mettre dans Achats"]),
+    h("label",{text:"Descriptif de l'annonce (colle ton texte ici)"}),(function(){var t=h("textarea",{style:"min-height:140px"},[]);t.value=it.descr||"";f.descr=t;return t})(),
+    h("button",{class:"btn alt",type:"button",style:"margin-top:6px",onclick:function(){copy(f.descr.value)}},["Copier le descriptif"]),
+    h("label",{text:"Notes"}),(function(){var t=h("textarea",{},[]);t.value=it.notes||"";f.notes=t;return t})(),
+    h("div",{class:"g2",style:"margin-top:14px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Fermer"]),h("button",{class:"btn",type:"button",onclick:function(){var p=readItem(it,f,true);p.vars=vrows.map(function(r){return {d:r.d.value.trim(),c:r.c.value.trim(),q:num(r.q.value)||0,s:num(r.s.value)||0}}).filter(function(v){return v.d||v.c||v.q||v.s});if(p.vars.length){p.qty=p.vars.reduce(function(a,v){return a+v.q},0);p.sold=p.vars.reduce(function(a,v){return a+v.s},0)}if(PL[p.statut]){if(p.statut===statutAch(it)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}else{var mm=PL[p.statut];p.statut=mm[0];p.vente=mm[1];p.recu=true}}else if(/^(Vendu|Expédi)/.test(p.statut)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}ov.remove();if(p.statut==="Archiver")p.statut="Archivé";save(it,p).then(function(){toast("Enregistré")})}},["Enregistrer"])]),
+    h("div",{style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove();save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")})}},["Archiver ce produit"])])
+  ]);
+  ov.appendChild(sheet);$("#layer").appendChild(ov);try{history.pushState({sh:1},"")}catch(e){}
+}
+function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n}
+function readItem(it,f,patchOnly){
+  var p={compte:f.compte.value,lieu:f.lieu.value,ou:f.lieu.value==="Autre"?f.ou.value.trim():"",statut:f.statut.value,name:f.name.value.trim()||it.name,cat:((f.cat.value==="Autre"&&f.catAutre.value.trim())?f.catAutre.value.trim():f.cat.value),etat:f.etat.value,qty:num(f.qty.value)||0,sold:num(f.sold.value)||0,vente:f.vente.value,prevu:num(f.prevu.value),reel:num(f.reel.value),estMin:num(f.estMin.value),estMax:num(f.estMax.value),est:num(f.est.value),estSrc:f.estSrc.value,lot:f.lot.value.trim(),couleur:f.couleur.value.trim(),notes:f.notes.value,descr:f.descr.value};
+  if(f.achat){p.achat=num(f.achat.value);p.frais=num(f.frais.value)||0}
+  if(f.recu)p.recu=f.recu.checked;
+  if(f.gratuit)p.gratuit=f.gratuit.checked;
+  return patchOnly?p:Object.assign({},it,p);
+}
+function sellOne(it,ov){
+  ask("Prix encaissé pour cette pièce (€)",it.prevu!=null?String(it.prevu):"",function(v){
+    var pr=num(v);var sold=(+it.sold||0)+1;var r=(+it.reel||0)+(pr||0);
+    var patch={sold:sold,reel:pr==null&&it.reel==null?null:r};
+    if(sold>=(+it.qty||1))patch.vente=onLbc(it)?"Vendu sur Leboncoin":"Vendu sur Vinted";
+    ov.remove();save(it,patch).then(function(){toast("Stock mis à jour")});
+  });
+}
+function copy(t){
+  var done=function(){toast("Annonce copiée")};
+  try{navigator.clipboard.writeText(t).then(done,function(){fallback(t)})}catch(e){fallback(t)}
+}
+function fallback(t){
+  var ta=h("textarea",{});ta.value=t;ta.style.minHeight="180px";
+  var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[h("div",{class:"sheet"},[h("h2",{text:"Appuie longuement pour copier"}),ta,h("div",{style:"margin-top:10px"},[h("button",{class:"btn",type:"button",onclick:function(){ov.remove()}},["Fermer"])])])]);
+  $("#layer").appendChild(ov);ta.focus();ta.select();
+}
+function shrink(file,mx,qq){
+  return new Promise(function(res,rej){var img=new Image();var u=URL.createObjectURL(file);
+    img.onload=function(){var m=mx||1400,s=Math.min(1,m/Math.max(img.width,img.height));var c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},"image/jpeg",qq||0.85)};
+    img.onerror=function(){rej()};img.src=u});
+}
+/* ---------- démarrage ---------- */
+try{window.addEventListener("popstate",function(){var l=$("#layer"),o=l&&l.lastElementChild;if(o&&o.classList&&o.classList.contains("ov"))o.remove()})}catch(e){}
+$("#q").addEventListener("input",function(e){query=e.target.value;render()});
+$("#selBtn").addEventListener("click",function(){selMode=!selMode;if(!selMode)sel={};this.textContent=selMode?"Fermer":"Choisir";render()});
+$("#addBtn").addEventListener("click",function(){
+  ask("Nom du nouveau produit","",function(v){if(!v)return;var id="n"+Date.now();var it={id:id,name:v,src:"Autre",lieu:"",seller:"",order:"",date:new Date().toISOString().slice(0,10),achat:null,frais:0,cat:"À classer",qty:1,sold:0,etat:"Très bon état (occasion)",vente:sec==="achats"?"Pas encore en vente":VL()[0],prevu:null,reel:null,lot:"",couleur:"",recu:true,notes:""};if(sec!=="achats")it.statut="À mettre en vente";if(sec==="lbc"&&lbcAcc!=="Tous")it.compte=lbcAcc;extra[id]=it;write("extra/"+id,it);openSheet(id)});
+});
+function codeGet(){try{return localStorage.getItem("ar_code")||""}catch(e){return ""}}
+function codeSet(v){try{localStorage.setItem("ar_code",v)}catch(e){}}
+function login(bad){
+  var old=document.getElementById("lg");if(old)old.remove();
+  var inp=h("input",{type:"password",id:"lgc",autocomplete:"current-password",placeholder:"Code d'accès",style:"width:100%;margin:10px 0"});
+  var err=h("div",{class:"note",role:"alert",text:"Code incorrect, réessaie.",hidden:!bad});
+  var f=h("form",{style:"background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center"},[
+    h("img",{src:"logo.png",alt:"Logo Achat-Revente",width:"72",height:"72",style:"border-radius:50%"}),
+    h("h1",{text:"Achat-Revente",style:"font-size:22px;margin:8px 0"}),
+    h("label",{for:"lgc",text:"Code d'accès"}),inp,err,
+    h("button",{class:"btn",type:"submit",style:"width:100%"},["Ouvrir"])]);
+  var o=h("div",{id:"lg",style:"position:fixed;inset:0;background:#faf7f2;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px"},[f]);
+  f.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;CODE=v;
+    api("/ping").then(function(){codeSet(v);o.remove();start()},function(x){if(x&&x.code===401)return;err.hidden=false;err.textContent="Connexion impossible : vérifie internet."})});
+  document.body.appendChild(o);setTimeout(function(){inp.focus()},50);
+}
+var started=false;
+function load(first){
+  return api("/items").then(function(j){
+    db=true;if(pend)return;
+    var m={};(j.items||[]).forEach(function(x){m[x.id]=x});extra=m;
+    if(!(j.items||[]).length&&first)maybeImport();
+    render();
+  },function(e){if(first&&!(e&&e.code===401))$("#main").textContent="Connexion impossible. Vérifie internet puis recharge la page."});
+}
+function start(){
+  if(started)return;started=true;
+  load(true);
+  setInterval(function(){if(!document.hidden&&!pend)load(false)},25000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&!pend)load(false)});
+}
+function maybeImport(){
+  fetch("depart.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(list){
+    if(!list||!list.length)return;
+    var box=h("div",{class:"note",id:"imp",style:"position:fixed;left:10px;right:10px;bottom:84px;z-index:40",role:"status"});document.body.appendChild(box);
+    var n=0;
+    function next(){
+      if(n>=list.length){box.textContent="Import terminé : "+list.length+" produits.";setTimeout(function(){box.remove()},6000);return load(false)}
+      box.textContent="Import de tes produits… "+n+" sur "+list.length+" (ne ferme pas la page)";
+      var part=list.slice(n,n+20);
+      return api("/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:part})}).then(function(){n+=part.length;return next()},function(e){box.textContent="Import interrompu à "+n+" sur "+list.length+". Recharge la page pour continuer.";});
+    }
+    next();
+  }).catch(function(){});
+}
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+CODE=codeGet();
+if(CODE){api("/ping").then(function(){start()},function(e){if(e&&e.code===401)return;db=null;start()})}else{login(false)}
+render();
+})();
+</script>
+</body>
+</html>
