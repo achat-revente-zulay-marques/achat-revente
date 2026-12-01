@@ -223,7 +223,7 @@ function filt(all,v){
   }
 }
 function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
-function byDateDesc(a,b){return (b.date||"").localeCompare(a.date||"")||byName(a,b)}
+function byDateDesc(a,b){return (b.date||"").localeCompare(a.date||"")||((+b.order||0)-(+a.order||0))||byName(a,b)}
 function byDate(a,b){return (a.date||"9999").localeCompare(b.date||"9999")||byName(a,b)}
 function group(list,keyf,sortf){var m={};list.forEach(function(i){var k=keyf(i)||"(vide)";(m[k]=m[k]||[]).push(i)});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"fr")}).map(function(k){return[k,m[k].sort(sortf)]})}
 function renderTabs(all){
@@ -302,7 +302,7 @@ function render(){
   else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDateDesc)}
   else if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0){
     var by={};list.forEach(function(i){var k=kind(i)||"Autre";(by[k]=by[k]||[]).push(i)});
-    groups=["Autre","Leboncoin","Vinted","Whatnot","Non précisé","Don"].filter(function(k){return by[k]}).map(function(k){return[k,by[k].sort(k==="Whatnot"?function(a,b){return (b.date||"").localeCompare(a.date||"")}:byName)]});
+    groups=["Autre","Leboncoin","Vinted","Whatnot","Non précisé","Don"].filter(function(k){return by[k]}).map(function(k){return[k,by[k].sort(k==="Whatnot"?byDateDesc:byName)]});
   }
   else groups=group(list,function(i){return i.cat},byName);
   groups.forEach(function(g){m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+g[1].length+")"}));
