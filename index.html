@@ -478,13 +478,25 @@ function login(bad){
     api("/ping").then(function(){codeSet(v);o.remove();start()},function(x){if(x&&x.code===401)return;err.hidden=false;err.textContent="Connexion impossible : vérifie internet."})});
   document.body.appendChild(o);setTimeout(function(){inp.focus()},50);
 }
+var pvSkip={};
+function checkPending(){
+  if(!db||document.querySelector("#pvPop"))return;
+  var it=merged().filter(function(i){return i.aValider&&!pvSkip[i.id]})[0];if(!it)return;
+  var a=it.aValider||{};
+  var inp=h("input",{type:"number",inputmode:"decimal",step:"0.01","aria-label":"Prix vendu",value:a.prix==null?"":String(a.prix)});
+  var ov=h("div",{class:"ov",id:"pvPop"},[h("div",{class:"sheet"},[h("h2",{text:"Vendu ? "+it.name}),h("div",{class:"note",text:a.texte||"Une vente semble avoir eu lieu."}),h("label",{text:"Prix vendu (€) : vérifie-le"}),inp,
+    h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){pvSkip[it.id]=1;ov.remove();checkPending()}},["Plus tard"]),
+      h("button",{class:"btn",type:"button",onclick:function(){var pr=num(inp.value);var sold=(+it.sold||0)+1;var r=(+it.reel||0)+(pr||0);var patch={sold:sold,reel:(pr==null&&it.reel==null)?null:r,aValider:null};if(sold>=(+it.qty||1))patch.vente=onLbc(it)?"Vendu sur Leboncoin":"Vendu sur Vinted";ov.remove();save(it,patch).then(function(){toast("Vente validée");checkPending()})}},["Oui, vendu"])]),
+    h("button",{class:"btn red",type:"button",style:"width:100%;margin-top:8px",onclick:function(){ov.remove();save(it,{aValider:null}).then(function(){toast("Noté : pas vendu");checkPending()})}},["Non, pas vendu"])])]);
+  $("#layer").appendChild(ov);
+}
 var started=false;
 function load(first){
   return api("/items").then(function(j){
     db=true;if(pend)return;
     var m={};(j.items||[]).forEach(function(x){m[x.id]=x});extra=m;
     if(!(j.items||[]).length&&first)maybeImport();
-    render();
+    render();checkPending();
   },function(e){if(first&&!(e&&e.code===401))$("#main").textContent="Connexion impossible. Vérifie internet puis recharge la page."});
 }
 function start(){
