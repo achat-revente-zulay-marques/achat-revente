@@ -334,7 +334,7 @@ function renderHome(){
   m.appendChild(title("Achats"));
   m.appendChild(box([tile("Achats",SECC.achats[0],go("achats"))]));
   m.appendChild(title("Ventes"));
-  m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],go("lbc","Nelson"),null,"Nelson"),tile("Leboncoin",SECC.lbc[0],go("lbc","Zulay"),null,"Zulay")]),tile("Vinted",SECC.vinted[0],go("vinted"))]));
+  m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],go("lbc","Tous")),tile("Vinted",SECC.vinted[0],go("vinted"))])]));
   m.appendChild(title("Sites"));
   m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Nelson"),tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Zulay")]),duo([tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("Whatnot","#FFF351",null,"https://www.whatnot.com/fr-FR")])]));
 }
