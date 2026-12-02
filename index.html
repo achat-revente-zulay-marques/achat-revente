@@ -181,6 +181,7 @@ function write(path,data){
 /* ---------- vues ---------- */
 var TABS={achats:[["tout","Tous les produits"],["valider","À recevoir"],["stock","En stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"],["vendeurs","Vendeurs"],["depenses","Bilan"]],vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
 function statut(it){
+  if(it.src==="Whatnot"&&!it.recu&&it.statut==="En stock"&&(+it.sold||0)===0&&it.vente==="Pas encore en vente")return "À recevoir";
   if(isSold(it)&&(!it.statut||it.statut==="En stock"||it.statut==="En vente"||it.statut==="À vendre"||it.statut==="À mettre en vente"))return "Pas en stock";
   if(it.statut==="En stock"&&reste(it)===0&&(+it.qty||0)>0)return "Pas en stock";
   if(it.statut&&it.statut!=="Terminé"&&it.statut!=="Supprimer")return it.statut==="À vendre"?"En vente":it.statut;
