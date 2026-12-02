@@ -125,7 +125,10 @@ var ETATS=["","Neuf avec étiquette","Neuf sans étiquette","Neuf","Très bon é
 var VENTES=["Pas encore en vente","À publier sur Vinted","En vente sur Vinted","Vendu sur Vinted","Expédié (Vinted)","Gardé","En vente sur Leboncoin","Vendu sur Leboncoin","À publier sur Leboncoin"];
 var API="https://achat-revente-relais.les-essences-parfumees-d-aphrodite.workers.dev",CODE="",pend=0,base=[],edits={},extra={},db=null,sec="achats",view="tout",query="",selMode=false,sel={},queue={};
 var STATUTS=["À recevoir","En stock","Pas en stock","Gardé pour nous","À publier sur Vinted","À publier sur Leboncoin","À publier (autre)","En vente sur Vinted","En vente sur Leboncoin","En vente (autre)","Archiver"];
+var RECEP=["À recevoir","En préparation","Colis expédié","Litige en cours","Litige terminé","Remboursement","Cadeau"];
+var RECOPT=["À recevoir","En préparation","Colis expédié","Reçu","Litige en cours","Litige terminé","Remboursement","Cadeau"];
 var PL={"À publier sur Vinted":["À mettre en vente","À publier sur Vinted"],"À publier sur Leboncoin":["À mettre en vente","À publier sur Leboncoin"],"À publier (autre)":["À mettre en vente","Pas encore en vente"],"En vente sur Vinted":["En vente","En vente sur Vinted"],"En vente sur Leboncoin":["En vente","En vente sur Leboncoin"],"En vente (autre)":["En vente","Pas encore en vente"]};
+function inRecep(it){return RECEP.indexOf(statut(it))>=0}
 function statutAch(it){var s=statut(it);if(isSold(it))return it.vente;if(s==="À mettre en vente"||s==="En vente"){var p=it.vente.indexOf("Vinted")>=0?" sur Vinted":(it.vente.indexOf("Leboncoin")>=0?" sur Leboncoin":" (autre)");return (s==="En vente"?"En vente":"À publier")+p}return s}
 function shortV(o){return o.replace(" sur Vinted","").replace(" sur Leboncoin","").replace("Expédié (Vinted)","Expédié")}
 function imgSrc(x){return /^[a-f0-9]{32}$/.test(x)?API+"/photo/"+x:x}
@@ -201,7 +204,7 @@ function savePhoto(src,name,ix){
     else{var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Photo enregistrée")}
   }).catch(function(){toast("Impossible de récupérer la photo")});
 }
-function viewPhoto(it,photos,ix,ov,id){
+function viewPhoto(it,photos,ix,ov,id,dp){
   var src=imgSrc(photos[ix]);
   var v=h("div",{class:"ov",style:"z-index:40;align-items:center;background:rgba(0,0,0,.85)",onclick:function(e){if(e.target===v)v.remove()}},[h("div",{style:"width:100%;max-width:640px;padding:12px;display:flex;flex-direction:column;gap:10px;max-height:100vh;overflow:auto"},[
     h("img",{src:src,alt:"Photo "+(ix+1)+" de "+it.name,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#000",referrerpolicy:"no-referrer"}),
@@ -209,7 +212,7 @@ function viewPhoto(it,photos,ix,ov,id){
     h("button",{class:"btn red",type:"button",onclick:function(){
       var c=h("div",{class:"ov",style:"z-index:50;align-items:center"},[h("div",{class:"sheet",style:"border-radius:18px"},[h("h2",{text:"Retirer cette photo de la fiche ?"}),h("div",{class:"g2",style:"margin-top:12px"},[
         h("button",{class:"btn alt",type:"button",onclick:function(){c.remove()}},["Non, garder"]),
-        h("button",{class:"btn red",type:"button",onclick:function(){c.remove();v.remove();var l=photos.slice();l.splice(ix,1);save(it,{photos:l,photo:""}).then(function(){ov.remove();openSheet(id)})}},["Oui, retirer"])])])]);
+        h("button",{class:"btn red",type:"button",onclick:function(){c.remove();v.remove();var l=photos.slice();l.splice(ix,1);save(it,Object.assign(dp?dp():{},{photos:l,photo:""})).then(function(){ov.remove();openSheet(id)})}},["Oui, retirer"])])])]);
       $("#layer").appendChild(c)}},["Retirer cette photo"]),
     h("button",{class:"btn alt",type:"button",onclick:function(){v.remove()}},["Fermer"])])]);
   $("#layer").appendChild(v);
@@ -222,6 +225,11 @@ function tryDelete(it){
 function setStatut(it,s){
   if(s==="Supprimer")return tryDelete(it);
   if(s==="Archiver")return save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")});
+  if(s==="Reçu")return setStatut(it,"En stock").then(function(){toast("Reçu : le produit est maintenant dans « Tous les produits »")});
+  if(RECEP.indexOf(s)>=0&&s!=="À recevoir"){
+    var q0={statut:s,recu:false};if(s==="Cadeau")q0.giveaway=true;
+    return save(it,q0).then(function(){if(s==="Remboursement")ask("Montant remboursé (€)",it.rembourse!=null?String(it.rembourse):"",function(v){save(it,{rembourse:num(v)})})});
+  }
   if(PL[s])return save(it,{statut:PL[s][0],vente:PL[s][1],recu:true});
   if(/^(Vendu|Expédi)/.test(s)){render();return Promise.resolve()}
   var p={statut:s};
@@ -236,7 +244,7 @@ function setStatut(it,s){
 function isSold(it){return it.vente==="Vendu sur Vinted"||it.vente==="Expédié (Vinted)"||it.vente==="Vendu sur Leboncoin"}
 function filt(all,v){
   switch(v){
-    case"valider":return all.filter(function(i){return statut(i)==="À recevoir"});
+    case"valider":return all.filter(inRecep);
     case"stock":return all.filter(function(i){return statut(i)==="En stock"});
     case"garde":return all.filter(function(i){return statut(i)==="Gardé pour nous"});
     case"archive":return sec==="achats"?all.filter(function(i){var t=statut(i);return t==="Pas en stock"||t==="Archivé"}):all.filter(inSec);
@@ -244,7 +252,7 @@ function filt(all,v){
     case"vente":return all.filter(function(i){return i.vente.indexOf("En vente")===0&&inSec(i)});
     case"vendus":return all.filter(function(i){return (isSold(i)||(+i.sold||0)>0)&&inSec(i)});
     case"lots":return all.filter(function(i){return i.lot});
-    default:return sec==="achats"?all.filter(function(i){var t=statut(i);return t!=="Pas en stock"&&t!=="Archivé"}):all;
+    default:return sec==="achats"?all.filter(function(i){var t=statut(i);return t!=="Pas en stock"&&t!=="Archivé"&&RECEP.indexOf(t)<0}):all;
   }
 }
 function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
@@ -286,13 +294,15 @@ function row(it){
   var info=h("button",{class:"info",type:"button",onclick:function(){selMode?toggle(it.id):openSheet(it.id)}},[h("div",{class:"nm",text:it.name}),h("div",{class:"sub",text:s.join(" · ")})]);
   var ctl=h("div",{class:"ctl"},[]);
   if(sec==="achats"){
-    var sl=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){setStatut(it,sl.value)}},STATUTS.concat(STATUTS.indexOf(statutAch(it))<0?[statutAch(it)]:[]).map(function(o){return h("option",{value:o,selected:o===statutAch(it),text:o})}));
+    var SL=(view==="valider"||inRecep(it))?RECOPT:STATUTS;
+    var sl=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){setStatut(it,sl.value)}},SL.concat(SL.indexOf(statutAch(it))<0?[statutAch(it)]:[]).map(function(o){return h("option",{value:o,selected:o===statutAch(it),text:o})}));
+    var rbk=(statut(it)==="Remboursement")?h("input",{type:"number",inputmode:"decimal",step:"0.01",value:it.rembourse==null?"":String(it.rembourse),"aria-label":"Montant remboursé de "+it.name,onchange:function(e){save(it,{rembourse:num(e.target.value)})}}):null;
     var q=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(it.qty==null?"":it.qty),"aria-label":"Quantité achetée de "+it.name,style:"max-width:84px;min-width:70px;flex:none",onchange:function(){save(it,{qty:num(q.value)||0})}});
     var la=h("select",{"aria-label":"Acheté chez, pour "+it.name,onchange:function(){var v=la.value;save(it,{lieu:v,ou:v==="Autre"?(it.ou||""):""});if(v==="Autre")ask("Où l'as-tu acheté ?",it.ou||"",function(o){save(it,{lieu:"Autre",ou:(o||"").trim()})})}},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));
     function pf(k,t){var i=h("input",{type:"number",inputmode:"decimal",step:"0.01",value:it[k]==null?"":String(it[k]),"aria-label":t+" de "+it.name,onchange:function(){var o={};o[k]=num(i.value);save(it,o)}});return fld(t,i,true)}
     var sq2=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(reste(it)),"aria-label":"Stock : "+it.name,onchange:function(){save(it,{qty:(+it.sold||0)+(num(sq2.value)||0)})}});
     var ca=h("select",{"aria-label":"Catégorie de "+it.name,onchange:function(){save(it,{cat:ca.value})}},catOpts().concat(it.cat&&catOpts().indexOf(it.cat)<0?[it.cat]:[]).map(function(o){return h("option",{value:o,selected:o===(it.cat||"À classer"),text:o})}));
-    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Catégorie",ca)]),
+    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),rbk?h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Montant remboursé",rbk,true)]):null,h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Catégorie",ca)]),
       h("div",{style:"font-size:12px;color:var(--mut);margin-top:6px"},["Prix trouvés"+(it.estSrc?" sur "+it.estSrc:"")+" :"]),
       h("div",{class:"vctl v3"},[pf("estMin","Mini"),pf("estMax","Maxi"),pf("est","Estimé")])]);
   }else{
@@ -368,13 +378,13 @@ function render(){
 function chiffres(all,m){
   function c(t,v,s){return h("div",{class:"card"},[h("div",{class:"sub",text:t}),h("div",{class:"big",text:v}),s?h("div",{class:"sub",text:s}):null])}
   var wn=all.filter(function(i){return i.src==="Whatnot"});
-  var dep=wn.reduce(function(a,i){return a+(+i.achat||0)+(+i.frais||0)},0);
+  var dep=wn.reduce(function(a,i){return a+(+i.achat||0)+(+i.frais||0)-(+i.rembourse||0)},0);
   var enc=all.reduce(function(a,i){return a+(+i.reel||0)},0);
   if(view==="depenses"){
     var base=merged().filter(function(i){return !i.gratuit});
     var st=base.reduce(function(a,i){return a+(statut(i)==="En stock"||statut(i)==="En vente"||statut(i)==="À mettre en vente"?reste(i):0)},0);
     var D={Leboncoin:0,Vinted:0,Whatnot:0};
-    base.forEach(function(i){var k=kind(i);if(D[k]!==undefined)D[k]+=(+i.achat||0)+(+i.frais||0)});
+    base.forEach(function(i){var k=kind(i);if(D[k]!==undefined)D[k]+=(+i.achat||0)+(+i.frais||0)-(+i.rembourse||0)});
     var B={Leboncoin:0,Vinted:0,Autres:0};
     merged().forEach(function(i){var r=+i.reel||0;if(!r)return;if(onLbc(i))B.Leboncoin+=r;else if(i.vente.indexOf("Vinted")>=0)B.Vinted+=r;else B.Autres+=r});
     function tri(t,o){return h("div",{class:"card"},[h("h2",{text:t,style:"text-align:center;margin:0 0 8px"}),h("div",{class:"cols3"},o.map(function(x){return h("div",{},[h("div",{class:"big",text:eur(x[1])}),h("div",{class:"sub",text:x[0]})])}))])}
@@ -382,7 +392,7 @@ function chiffres(all,m){
     m.appendChild(tri("Dépenses (frais de port compris)",[["Leboncoin",D.Leboncoin],["Vinted",D.Vinted],["Whatnot",D.Whatnot]]));
     m.appendChild(tri("Bénéfices (encaissé)",[["Leboncoin",B.Leboncoin],["Vinted",B.Vinted],["Autres",B.Autres]]));
     var nr=wn.filter(function(i){return statut(i)==="À recevoir"}).length;
-    if(nr)m.appendChild(h("div",{class:"note",text:nr+" achat(s) Whatnot à recevoir : dans « À recevoir », passe-les en « En stock » quand le colis est arrivé."}));
+    if(nr)m.appendChild(h("div",{class:"note",text:nr+" achat(s) Whatnot à recevoir : dans « À recevoir », choisis « Reçu » quand le colis est arrivé."}));
   }else{
     all=all.filter(inSec);enc=all.reduce(function(a,i){return a+(+i.reel||0)},0);var nv=all.filter(isSold).length,ne=all.filter(function(i){return i.vente.indexOf("En vente")===0}).length;
     m.appendChild(h("div",{class:"cols"},[c(sec==="lbc"?"Encaissé sur Leboncoin":"Encaissé sur Vinted",eur(enc),"prix réellement vendus notés"),c("Articles vendus",String(nv)),c("Articles en vente",String(ne))]));
@@ -428,13 +438,17 @@ function openSheet(id){
   function sel_(k,list){var cur=k==="statut"?statutAch(it):it[k];var e=h("select",{},opts(cur,(cur&&list.indexOf(cur)<0)?list.concat([cur]):list));f[k]=e;return e}
   var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}});
   var photos=(it.photos&&it.photos.slice())||(it.photo?[it.photo]:[]);
-  var gal=h("div",{class:"gal"},photos.map(function(pid,ix){return h("button",{class:"th",type:"button","aria-label":"Agrandir la photo "+(ix+1),onclick:function(){viewPhoto(it,photos,ix,ov,id)}},[h("img",{src:imgSrc(pid),alt:"Photo "+(ix+1),referrerpolicy:"no-referrer"})])}));
+  var gal=h("div",{class:"gal"},photos.map(function(pid,ix){return h("button",{class:"th",type:"button","aria-label":"Agrandir la photo "+(ix+1),onclick:function(){viewPhoto(it,photos,ix,ov,id,draftPatch)}},[h("img",{src:imgSrc(pid),alt:"Photo "+(ix+1),referrerpolicy:"no-referrer"})])}));
+  function draftPatch(){var d=readItem(it,f,true);delete d.statut;delete d.vente;
+    d.vars=vrows.map(function(r){return {d:r.d.value.trim(),c:r.c.value.trim(),q:num(r.q.value)||0,s:num(r.s.value)||0,p:r.p||""}}).filter(function(v){return v.d||v.c||v.q||v.s});
+    if(d.vars.length){d.qty=d.vars.reduce(function(a,v){return a+v.q},0);d.sold=d.vars.reduce(function(a,v){return a+v.s},0)}
+    return d}
   var file=h("input",{type:"file",accept:"image/*",multiple:true,style:"position:absolute;width:1px;height:1px;opacity:0;overflow:hidden","aria-label":"Choisir des photos"});
   file.addEventListener("change",function(){var fls=[].slice.call(file.files||[]);if(!fls.length)return;
     function toData(bl){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ko()};r.readAsDataURL(bl)})}
     function put(fl){return shrink(fl).then(function(bl){return api("/photo",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:bl}).then(function(r){return r.id})})}
     var n=0,tot=fls.length;toast("Envoi de la photo 1 sur "+tot+"…");
-    fls.reduce(function(pr,fl){return pr.then(function(){return put(fl)}).then(function(pid){photos.push(pid);n++;if(n<tot)toast("Envoi de la photo "+(n+1)+" sur "+tot+"…")})},Promise.resolve()).then(function(){return save(it,{photos:photos,photo:""})}).then(function(){toast(n+" photo(s) enregistrée(s)");ov.remove();openSheet(id)}).catch(function(e){toast(e&&e.code===501?"Photos pas encore activées (réglage Cloudflare à faire)":"La photo n'a pas pu être enregistrée"+(e&&e.code?" ("+e.code+")":""))});file.value=""});
+    fls.reduce(function(pr,fl){return pr.then(function(){return put(fl)}).then(function(pid){photos.push(pid);n++;if(n<tot)toast("Envoi de la photo "+(n+1)+" sur "+tot+"…")})},Promise.resolve()).then(function(){return save(it,Object.assign(draftPatch(),{photos:photos,photo:""}))}).then(function(){toast(n+" photo(s) enregistrée(s)");ov.remove();openSheet(id)}).catch(function(e){toast(e&&e.code===501?"Photos pas encore activées (réglage Cloudflare à faire)":"La photo n'a pas pu être enregistrée"+(e&&e.code?" ("+e.code+")":""))});file.value=""});
   var photoBtn=h("label",{class:"btn alt",style:"display:block;text-align:center;cursor:pointer;position:relative;margin-top:8px"},["Ajouter des photos",file]);
   var thumb=h("div",{},[gal,photoBtn,photos.length?h("div",{class:"sub",text:"Touche une photo pour l'agrandir, l'enregistrer ou la retirer."}):null]);
   var reste_=h("div",{class:"sub",text:"Reste en stock : "+reste(it)});
@@ -447,8 +461,15 @@ function openSheet(id){
     r.q=h("input",{type:"number",inputmode:"numeric",min:"0",value:v.q==null?"":v.q,placeholder:"0","aria-label":"Reçues"});
     r.s=h("input",{type:"number",inputmode:"numeric",min:"0",value:v.s==null?"":v.s,placeholder:"0","aria-label":"Vendues"});
     r.rs=h("div",{class:"sub"});
+    r.p=v.p||"";
+    r.img=h("img",{alt:"Photo de la ligne",style:"width:64px;height:64px;object-fit:cover;border-radius:8px;display:none",referrerpolicy:"no-referrer"});
+    function showP(){if(r.p){r.img.src=imgSrc(r.p);r.img.style.display="block"}else{r.img.style.display="none"}}
+    var pf_=h("input",{type:"file",accept:"image/*",style:"position:absolute;width:1px;height:1px;opacity:0;overflow:hidden","aria-label":"Photo de la ligne"});
+    pf_.addEventListener("change",function(){var fl=pf_.files&&pf_.files[0];if(!fl)return;toast("Envoi de la photo…");shrink(fl).then(function(bl){return api("/photo",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:bl})}).then(function(x){r.p=x.id;showP();toast("Photo ajoutée : pense à Enregistrer")}).catch(function(e){toast("La photo n'a pas pu être enregistrée"+(e&&e.code?" ("+e.code+")":""))});pf_.value=""});
+    r.pbtn=h("label",{class:"btn alt",style:"display:block;text-align:center;cursor:pointer;position:relative"},["Ajouter une photo à cette ligne",pf_]);
+    showP();
     [r.q,r.s].forEach(function(e){e.addEventListener("input",recalc)});
-    r.box=h("div",{class:"vrow"},[r.d,r.c,h("div",{class:"g2"},[h("div",{},[h("label",{text:"Reçues"}),r.q]),h("div",{},[h("label",{text:"Vendues"}),r.s])]),r.rs,h("button",{class:"btn alt",type:"button",onclick:function(){var ix=vrows.indexOf(r);if(ix>=0)vrows.splice(ix,1);r.box.remove();recalc()}},["Retirer cette ligne"])]);
+    r.box=h("div",{class:"vrow"},[r.img,r.pbtn,r.d,r.c,h("div",{class:"g2"},[h("div",{},[h("label",{text:"Reçues"}),r.q]),h("div",{},[h("label",{text:"Vendues"}),r.s])]),r.rs,h("button",{class:"btn alt",type:"button",onclick:function(){var ix=vrows.indexOf(r);if(ix>=0)vrows.splice(ix,1);r.box.remove();recalc()}},["Retirer cette ligne"])]);
     vrows.push(r);vbox.appendChild(r.box);recalc()}
   (it.vars||[]).forEach(addVar);
   var vwrap=h("div",{},[h("label",{text:"Détail du lot (couleurs, modèles) : le stock se calcule tout seul"}),vbox,h("button",{class:"btn alt",type:"button",onclick:function(){addVar({})}},["+ Ajouter une ligne au détail"])]);
@@ -461,7 +482,7 @@ function openSheet(id){
     reste_,vwrap,
     h("label",{text:"Acheté chez"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));if(!kind(it))e.value="";f.lieu=e;e.addEventListener("change",function(){f.ou.parentNode.hidden=(e.value!=="Autre")});return e})(),
     (function(){var w=h("div",{},[h("label",{text:"Précise où tu l'as acheté"}),(function(){var e=h("input",{type:"text",value:it.ou||(kind(it)==="Autre"&&lieu(it)!=="Autre"?lieu(it):""),placeholder:"Magasin, vide-grenier, site…"});f.ou=e;return e})()]);w.hidden=(kind(it)!=="Autre");return w})(),
-    h("label",{text:"Statut dans les achats"}),sel_("statut",STATUTS),(function(){var e=sel_("vente",VENTES);e.hidden=true;return e})(),
+    h("label",{text:"Statut dans les achats"}),sel_("statut",inRecep(it)?RECOPT:STATUTS),(inRecep(it)?h("div",{},[h("label",{text:"Montant remboursé (€)"}),inp("rembourse","number",{inputmode:"decimal",step:"0.01"})]):null),(function(){var e=sel_("vente",VENTES);e.hidden=true;return e})(),
     h("label",{text:"Compte Leboncoin"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Aucun"}),h("option",{value:"Nelson",selected:it.compte==="Nelson",text:"Nelson"}),h("option",{value:"Zulay",selected:it.compte==="Zulay",text:"Zulay"})]);f.compte=e;return e})(),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Prix de mise en vente (€)"}),inp("prevu","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Prix vente réel encaissé (€)"}),inp("reel","number",{inputmode:"decimal",step:"0.01"})])]),
     h("label",{text:"Estimation du prix (à vérifier)"}),h("label",{text:"Prix trouvés sur"}),sel_("estSrc",["","Vinted","Leboncoin","Estimation","Autre"]),
@@ -475,7 +496,7 @@ function openSheet(id){
     h("label",{text:"Descriptif de l'annonce (colle ton texte ici)"}),(function(){var t=h("textarea",{style:"min-height:140px"},[]);t.value=it.descr||"";f.descr=t;return t})(),
     h("button",{class:"btn alt",type:"button",style:"margin-top:6px",onclick:function(){copy(f.descr.value)}},["Copier le descriptif"]),
     h("label",{text:"Notes"}),(function(){var t=h("textarea",{},[]);t.value=it.notes||"";f.notes=t;return t})(),
-    h("div",{class:"g2",style:"margin-top:14px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Fermer"]),h("button",{class:"btn",type:"button",onclick:function(){var p=readItem(it,f,true);p.vars=vrows.map(function(r){return {d:r.d.value.trim(),c:r.c.value.trim(),q:num(r.q.value)||0,s:num(r.s.value)||0}}).filter(function(v){return v.d||v.c||v.q||v.s});if(p.vars.length){p.qty=p.vars.reduce(function(a,v){return a+v.q},0);p.sold=p.vars.reduce(function(a,v){return a+v.s},0)}if(PL[p.statut]){if(p.statut===statutAch(it)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}else{var mm=PL[p.statut];p.statut=mm[0];p.vente=mm[1];p.recu=true}}else if(/^(Vendu|Expédi)/.test(p.statut)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}ov.remove();if(p.statut==="Archiver")p.statut="Archivé";save(it,p).then(function(){toast("Enregistré")})}},["Enregistrer"])]),
+    h("div",{class:"g2",style:"margin-top:14px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Fermer"]),h("button",{class:"btn",type:"button",onclick:function(){var p=readItem(it,f,true);p.vars=vrows.map(function(r){return {d:r.d.value.trim(),c:r.c.value.trim(),q:num(r.q.value)||0,s:num(r.s.value)||0,p:r.p||""}}).filter(function(v){return v.d||v.c||v.q||v.s});if(p.vars.length){p.qty=p.vars.reduce(function(a,v){return a+v.q},0);p.sold=p.vars.reduce(function(a,v){return a+v.s},0)}if(p.statut==="Reçu"){p.statut="En stock";p.recu=true}else if(RECEP.indexOf(p.statut)>=0&&p.statut!=="À recevoir"){p.recu=false;if(p.statut==="Cadeau")p.giveaway=true}if(PL[p.statut]){if(p.statut===statutAch(it)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}else{var mm=PL[p.statut];p.statut=mm[0];p.vente=mm[1];p.recu=true}}else if(/^(Vendu|Expédi)/.test(p.statut)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}ov.remove();if(p.statut==="Archiver")p.statut="Archivé";save(it,p).then(function(){toast("Enregistré")})}},["Enregistrer"])]),
     h("div",{style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove();save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")})}},["Archiver ce produit"])])
   ]);
   ov.appendChild(sheet);$("#layer").appendChild(ov);try{history.pushState({sh:1},"")}catch(e){}
@@ -486,6 +507,7 @@ function readItem(it,f,patchOnly){
   if(f.achat){p.achat=num(f.achat.value);p.frais=num(f.frais.value)||0}
   if(f.recu)p.recu=f.recu.checked;
   if(f.gratuit)p.gratuit=f.gratuit.checked;
+  if(f.rembourse)p.rembourse=num(f.rembourse.value);
   return patchOnly?p:Object.assign({},it,p);
 }
 function sellOne(it,ov){
