@@ -319,9 +319,9 @@ function renderHome(){
   var ds=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,function(c){return c.toUpperCase()});
   var hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   function go(s,acc){return function(){sec=s;view=TABS[s][0][0];if(s==="lbc")lbcAcc=acc||"Tous";selMode=false;sel={};query="";$("#q").value="";home=false;render();window.scrollTo(0,0)}}
-  var st="display:block;box-sizing:border-box;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left-width:6px;border-left-style:solid;border-radius:14px;padding:18px 16px;min-height:60px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none";
+  var st="display:block;box-sizing:border-box;width:100%;text-align:left;background:#fff;border-width:3px;border-style:solid;border-radius:14px;padding:18px 16px;min-height:60px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none";
   function tile(txt,col,fn,href){
-    var sty=st+";border-left-color:"+col;
+    var sty=st+";border-color:"+col+(col==="#FFF351"?";background:#FFF351;border-color:#111":"");
     return href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",style:sty,"aria-label":txt+" (s'ouvre dans un nouvel onglet)"},[txt]):h("button",{type:"button",style:sty,onclick:fn},[txt]);
   }
   function title(t){return h("h2",{text:t,style:"font-size:16px;margin:20px 2px 8px;color:var(--mut)"})}
@@ -333,7 +333,7 @@ function renderHome(){
   m.appendChild(title("Ventes"));
   m.appendChild(box([tile("Vinted",SECC.vinted[0],go("vinted")),duo([tile("Leboncoin Zulay",SECC.lbc[0],go("lbc","Zulay")),tile("Leboncoin Nelson",SECC.lbc[0],go("lbc","Nelson"))])]));
   m.appendChild(title("Sites"));
-  m.appendChild(box([duo([tile("Leboncoin Zulay",SECC.lbc[0],null,"https://www.leboncoin.fr/"),tile("Leboncoin Nelson",SECC.lbc[0],null,"https://www.leboncoin.fr/")]),tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("OneNote","#7c3aed",null,"https://www.onenote.com/notebooks")]));
+  m.appendChild(box([duo([tile("Leboncoin Zulay",SECC.lbc[0],null,"https://www.leboncoin.fr/"),tile("Leboncoin Nelson",SECC.lbc[0],null,"https://www.leboncoin.fr/")]),tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("Whatnot","#FFF351",null,"https://www.whatnot.com/fr-FR")]));
 }
 function render(){
   document.body.setAttribute("data-sec",sec);
