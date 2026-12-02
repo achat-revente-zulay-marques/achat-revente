@@ -105,7 +105,7 @@ body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff
 </head>
 <body>
 <header>
-  <div class="top"><img src="logo.png" alt="Logo Achat-Revente" width="40" height="40" style="border-radius:50%;flex:none"><h1>Achat-Revente</h1><button class="btn alt" id="selBtn">Choisir</button><button class="btn" id="addBtn">+ Ajouter</button></div>
+  <div class="top"><img src="logo.png" alt="Logo Achat-Revente" width="40" height="40" style="border-radius:50%;flex:none"><h1>Achat-Revente</h1><button class="btn alt" id="homeBtn" hidden>Accueil</button><button class="btn alt" id="selBtn">Choisir</button><button class="btn" id="addBtn">+ Ajouter</button></div>
   <div class="sec" id="sec" role="group" aria-label="Sections"></div>
   <div class="sec" id="acc" role="group" aria-label="Comptes Leboncoin" hidden></div>
   <input class="search" id="q" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit">
@@ -137,7 +137,7 @@ var LL=["En vente sur Leboncoin","Vendu sur Leboncoin"];
 var SECC={achats:["#1f6fa8","#fff","#1f6fa8"],vinted:["#007782","#fff","#007782"],lbc:["#EC5A13","#fff","#EC5A13"]};
 function VL(){return sec==="lbc"?LL:VV}
 function onLbc(i){return i.vente.indexOf("Leboncoin")>=0}
-var lbcAcc="Tous";
+var lbcAcc="Tous",home=true;
 function accOK(i){return sec!=="lbc"||lbcAcc==="Tous"||i.compte===lbcAcc}
 function inSec(i){return (sec==="lbc"?onLbc(i):!onLbc(i))&&accOK(i)}
 var $=function(s){return document.querySelector(s)};
@@ -313,8 +313,32 @@ function row(it){
   r.appendChild(th);r.appendChild(h("div",{style:"flex:1;min-width:0"},[info,ctl,(sec!=="achats"&&view==="vendus")?h("div",{class:"fld",style:"margin-top:6px"},[h("span",{text:"Vendu le"}),h("input",{type:"date","aria-label":"Date de vente : "+it.name,value:it.dateVente||"",style:"min-height:36px;padding:4px 6px;font-size:14px;max-width:180px",onchange:function(e){save(it,{dateVente:e.target.value||null})}})]):null,(sec!=="achats"&&view==="vendus"&&isSold(it))?h("button",{class:"btn alt",type:"button",style:"margin-top:8px;width:100%","aria-label":"Remettre en vente : "+it.name,onclick:function(){relist(it)}},["Remettre en vente (copie)"]):null]));return r;
 }
 function toggle(id){if(sel[id])delete sel[id];else sel[id]=1;render()}
+function renderHome(){
+  var m=$("#main");m.textContent="";
+  var d=new Date();
+  var ds=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,function(c){return c.toUpperCase()});
+  var hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  function go(s,acc){return function(){sec=s;view=TABS[s][0][0];if(s==="lbc")lbcAcc=acc||"Tous";selMode=false;sel={};query="";$("#q").value="";home=false;render();window.scrollTo(0,0)}}
+  var st="display:block;box-sizing:border-box;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left-width:6px;border-left-style:solid;border-radius:14px;padding:18px 16px;min-height:60px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none";
+  function tile(txt,col,fn,href){
+    var sty=st+";border-left-color:"+col;
+    return href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",style:sty,"aria-label":txt+" (s'ouvre dans un nouvel onglet)"},[txt]):h("button",{type:"button",style:sty,onclick:fn},[txt]);
+  }
+  function title(t){return h("h2",{text:t,style:"font-size:16px;margin:20px 2px 8px;color:var(--mut)"})}
+  function box(kids){return h("div",{style:"display:grid;gap:10px"},kids)}
+  function duo(kids){return h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},kids)}
+  m.appendChild(h("div",{class:"card",style:"text-align:center;font-weight:600",text:ds+" · "+hm}));
+  m.appendChild(title("Achats"));
+  m.appendChild(box([tile("Achats",SECC.achats[0],go("achats"))]));
+  m.appendChild(title("Ventes"));
+  m.appendChild(box([tile("Vinted",SECC.vinted[0],go("vinted")),duo([tile("Leboncoin Zulay",SECC.lbc[0],go("lbc","Zulay")),tile("Leboncoin Nelson",SECC.lbc[0],go("lbc","Nelson"))])]));
+  m.appendChild(title("Sites"));
+  m.appendChild(box([duo([tile("Leboncoin Zulay",SECC.lbc[0],null,"https://www.leboncoin.fr/"),tile("Leboncoin Nelson",SECC.lbc[0],null,"https://www.leboncoin.fr/")]),tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("OneNote","#7c3aed",null,"https://www.onenote.com/notebooks")]));
+}
 function render(){
   document.body.setAttribute("data-sec",sec);
+  var hh=home;$("#homeBtn").hidden=hh;$("#addBtn").hidden=hh;["#sec","#q","#tabs"].forEach(function(x){$(x).hidden=hh});
+  if(hh){$("#acc").hidden=true;$("#selBtn").hidden=true;$("#bar").hidden=true;renderHome();return}
   var all=merged().filter(function(i){return sec==="achats"?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
   if(sec==="vinted")all=all.filter(function(i){return view==="publier"||view==="vente"||view==="vendus"||view==="ventes"?true:true});
   renderTabs(all);var m=$("#main");m.textContent="";
@@ -486,6 +510,7 @@ function shrink(file,mx,qq){
 /* ---------- démarrage ---------- */
 try{window.addEventListener("popstate",function(){var l=$("#layer"),o=l&&l.lastElementChild;if(o&&o.classList&&o.classList.contains("ov"))o.remove()})}catch(e){}
 $("#q").addEventListener("input",function(e){query=e.target.value;render()});
+$("#homeBtn").addEventListener("click",function(){home=true;selMode=false;sel={};render();window.scrollTo(0,0)});
 $("#selBtn").addEventListener("click",function(){selMode=!selMode;if(!selMode)sel={};this.textContent=selMode?"Fermer":"Choisir";render()});
 $("#addBtn").addEventListener("click",function(){
   ask("Nom du nouveau produit","",function(v){if(!v)return;var id="n"+Date.now();var it={id:id,name:v,src:"Autre",lieu:"",seller:"",order:"",date:new Date().toISOString().slice(0,10),achat:null,frais:0,cat:"À classer",qty:1,sold:0,etat:"Très bon état (occasion)",vente:sec==="achats"?"Pas encore en vente":VL()[0],prevu:null,reel:null,lot:"",couleur:"",recu:true,notes:""};if(sec!=="achats")it.statut="À mettre en vente";if(sec==="lbc"&&lbcAcc!=="Tous")it.compte=lbcAcc;extra[id]=it;write("extra/"+id,it);openSheet(id)});
