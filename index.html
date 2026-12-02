@@ -118,7 +118,8 @@ body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff
 <script>
 (function(){
 "use strict";
-var CATS=["À classer","Accessoires","Alimentation","Beauté","Bricolage","Chaussettes","Chaussures","Cuisine et vaisselle","Entretien et ménager","Informatique","Jeux vidéo","Linge de maison","Maison","Parfums","Vêtements","Vinyles et musique","Autre"];
+var CATS=["À classer","Accessoires","Alimentation","Beauté","Bricolage","Chaussettes","Chaussures","Cuisine et vaisselle","Décoration","Électroménager","Électronique","Entretien et ménager","Informatique","Jeux vidéo","Linge de maison","Maison","Parfums","Parfums d'ambiance","Vêtements","Vinyles et musique","Autre"];
+function catOpts(){var m={};CATS.forEach(function(c){m[c]=1});merged().forEach(function(i){if(i.cat)m[i.cat]=1});return Object.keys(m).sort(function(a,b){if(a==="À classer")return -1;if(b==="À classer")return 1;if(a==="Autre")return 1;if(b==="Autre")return -1;return a.localeCompare(b,"fr")})}
 var ETATS=["","Neuf avec étiquette","Neuf sans étiquette","Neuf","Très bon état","Bon état","Satisfaisant"];
 var VENTES=["Pas encore en vente","À publier sur Vinted","En vente sur Vinted","Vendu sur Vinted","Expédié (Vinted)","Gardé","En vente sur Leboncoin","Vendu sur Leboncoin","À publier sur Leboncoin"];
 var API="https://achat-revente-relais.les-essences-parfumees-d-aphrodite.workers.dev",CODE="",pend=0,base=[],edits={},extra={},db=null,sec="achats",view="tout",query="",selMode=false,sel={},queue={};
@@ -289,7 +290,8 @@ function row(it){
     var la=h("select",{"aria-label":"Acheté chez, pour "+it.name,onchange:function(){var v=la.value;save(it,{lieu:v,ou:v==="Autre"?(it.ou||""):""});if(v==="Autre")ask("Où l'as-tu acheté ?",it.ou||"",function(o){save(it,{lieu:"Autre",ou:(o||"").trim()})})}},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));
     function pf(k,t){var i=h("input",{type:"number",inputmode:"decimal",step:"0.01",value:it[k]==null?"":String(it[k]),"aria-label":t+" de "+it.name,onchange:function(){var o={};o[k]=num(i.value);save(it,o)}});return fld(t,i,true)}
     var sq2=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(reste(it)),"aria-label":"Stock : "+it.name,onchange:function(){save(it,{qty:(+it.sold||0)+(num(sq2.value)||0)})}});
-    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),
+    var ca=h("select",{"aria-label":"Catégorie de "+it.name,onchange:function(){save(it,{cat:ca.value})}},catOpts().concat(it.cat&&catOpts().indexOf(it.cat)<0?[it.cat]:[]).map(function(o){return h("option",{value:o,selected:o===(it.cat||"À classer"),text:o})}));
+    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Catégorie",ca)]),
       h("div",{style:"font-size:12px;color:var(--mut);margin-top:6px"},["Prix trouvés"+(it.estSrc?" sur "+it.estSrc:"")+" :"]),
       h("div",{class:"vctl v3"},[pf("estMin","Mini"),pf("estMax","Maxi"),pf("est","Estimé")])]);
   }else{
@@ -427,7 +429,7 @@ function openSheet(id){
     h("div",{style:"position:sticky;top:-14px;z-index:5;display:flex;justify-content:flex-end;background:#fff;padding:2px 0 6px"},[h("button",{class:"btn alt",type:"button","aria-label":"Fermer la fiche",style:"width:44px;min-height:44px;padding:0;font-size:24px;line-height:1",onclick:function(){ov.remove()}},["✕"])]),
     thumb,
     h("label",{text:"Nom du produit"}),inp("name"),
-    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Catégorie"}),sel_("cat",CATS),(function(){var e=h("input",{type:"text",placeholder:"Précise la catégorie",style:"margin-top:6px"});e.hidden=(f.cat.value!=="Autre");f.catAutre=e;f.cat.addEventListener("change",function(){e.hidden=(f.cat.value!=="Autre")});return e})()]),h("div",{},[h("label",{text:"État"}),sel_("etat",ETATS)])]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Catégorie"}),sel_("cat",catOpts()),(function(){var e=h("input",{type:"text",placeholder:"Précise la catégorie",style:"margin-top:6px"});e.hidden=(f.cat.value!=="Autre");f.catAutre=e;f.cat.addEventListener("change",function(){e.hidden=(f.cat.value!=="Autre")});return e})()]),h("div",{},[h("label",{text:"État"}),sel_("etat",ETATS)])]),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Quantité achetée (au total)"}),inp("qty","number",{inputmode:"numeric",min:"0"})]),h("div",{},[h("label",{text:"Déjà vendues"}),inp("sold","number",{inputmode:"numeric",min:"0"})])]),
     reste_,vwrap,
     h("label",{text:"Acheté chez"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));if(!kind(it))e.value="";f.lieu=e;e.addEventListener("change",function(){f.ou.parentNode.hidden=(e.value!=="Autre")});return e})(),
