@@ -365,8 +365,7 @@ function render(){
   else if(view==="lots"){groups=group(list,function(i){return i.lot},byName)}
   else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDateDesc)}
   else if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0){
-    var by={};list.forEach(function(i){var k=kind(i)||"Autre";(by[k]=by[k]||[]).push(i)});
-    groups=["Autre","Leboncoin","Vinted","Whatnot","Non précisé","Don"].filter(function(k){return by[k]}).map(function(k){return[k,by[k].sort(k==="Whatnot"?byDateDesc:byName)]});
+    groups=group(list,function(i){return i.cat||"À classer"},byName);
   }
   else groups=group(list,function(i){return i.cat},view==="vendus"?byVente:byName);
   groups.forEach(function(g){m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+g[1].length+")"}));
@@ -481,6 +480,7 @@ function openSheet(id){
     h("label",{text:"Nom du produit"}),inp("name"),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Catégorie"}),sel_("cat",catOpts()),(function(){var e=h("input",{type:"text",placeholder:"Précise la catégorie",style:"margin-top:6px"});e.hidden=(f.cat.value!=="Autre");f.catAutre=e;f.cat.addEventListener("change",function(){e.hidden=(f.cat.value!=="Autre")});return e})()]),h("div",{},[h("label",{text:"État"}),sel_("etat",ETATS)])]),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Quantité achetée (au total)"}),inp("qty","number",{inputmode:"numeric",min:"0"})]),h("div",{},[h("label",{text:"Déjà vendues"}),inp("sold","number",{inputmode:"numeric",min:"0"})])]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Couleur"}),inp("couleur")]),h("div",{},[h("label",{text:"Taille (ex. M, 38, 3-4 ans)"}),inp("taille")])]),
     reste_,vwrap,
     h("label",{text:"Acheté chez"}),(function(){var e=h("select",{},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));if(!kind(it))e.value="";f.lieu=e;e.addEventListener("change",function(){f.ou.parentNode.hidden=(e.value!=="Autre")});return e})(),
     (function(){var w=h("div",{},[h("label",{text:"Précise où tu l'as acheté"}),(function(){var e=h("input",{type:"text",value:it.ou||(kind(it)==="Autre"&&lieu(it)!=="Autre"?lieu(it):""),placeholder:"Magasin, vide-grenier, site…"});f.ou=e;return e})()]);w.hidden=(kind(it)!=="Autre");return w})(),
@@ -491,8 +491,7 @@ function openSheet(id){
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Le moins cher trouvé (€)"}),inp("estMin","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Le plus cher trouvé (€)"}),inp("estMax","number",{inputmode:"decimal",step:"0.01"})])]),
     h("label",{text:"Prix estimé pour moi (€)"}),inp("est","number",{inputmode:"decimal",step:"0.01"}),
     h("div",{class:"g2",style:"margin-top:10px"},[h("button",{class:"btn alt",type:"button",onclick:function(){sellOne(it,ov)}},["Vendu 1 pièce"]),h("button",{class:"btn alt",type:"button",onclick:function(){copy(annonce(readItem(it,f)))}},["Copier l'annonce"])]),
-    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Lot"}),inp("lot")]),h("div",{},[h("label",{text:"Couleur"}),inp("couleur")])]),
-    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Taille (ex. M, 38, 3-4 ans)"}),inp("taille")]),h("div",{})]),
+    h("div",{class:"g2"},[h("div",{},[h("label",{text:"Lot"}),inp("lot")]),h("div",{})]),
     it.src==="Whatnot"?h("div",{class:"g2"},[h("div",{},[h("label",{text:"Prix payé (€)"}),inp("achat","number",{inputmode:"decimal",step:"0.01"})]),h("div",{},[h("label",{text:"Frais de port (€)"}),inp("frais","number",{inputmode:"decimal",step:"0.01"})])]):null,
     it.src==="Whatnot"?h("label",{style:"display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px"},[(function(){var c=h("input",{type:"checkbox",checked:!!it.recu,style:"width:26px;height:26px;min-height:0"});f.recu=c;return c})(),"Colis reçu"]):null,
     h("label",{style:"display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px"},[(function(){var c=h("input",{type:"checkbox",checked:!!it.gratuit,style:"width:26px;height:26px;min-height:0"});f.gratuit=c;return c})(),"Pas acheté (gratuit, vide-appartement…) : ne pas le mettre dans Achats"]),
