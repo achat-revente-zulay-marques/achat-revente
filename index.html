@@ -319,21 +319,22 @@ function renderHome(){
   var ds=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,function(c){return c.toUpperCase()});
   var hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   function go(s,acc){return function(){sec=s;view=TABS[s][0][0];if(s==="lbc")lbcAcc=acc||"Tous";selMode=false;sel={};query="";$("#q").value="";home=false;render();window.scrollTo(0,0)}}
-  var st="display:block;box-sizing:border-box;width:100%;text-align:left;background:#fff;border-width:3px;border-style:solid;border-radius:14px;padding:18px 16px;min-height:60px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none";
-  function tile(txt,col,fn,href){
+  var st="display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;text-align:center;background:#fff;border-width:3px;border-style:solid;border-radius:12px;padding:8px 10px;min-height:48px;font-weight:700;font-size:16px;line-height:1.25;color:var(--ink);text-decoration:none";
+  function tile(txt,col,fn,href,sub){
     var sty=st+";border-color:"+col+(col==="#FFF351"?";background:#FFF351;border-color:#111":"");
-    return href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",style:sty,"aria-label":txt+" (s'ouvre dans un nouvel onglet)"},[txt]):h("button",{type:"button",style:sty,onclick:fn},[txt]);
+    var kids=[h("span",{text:txt})];if(sub)kids.push(h("span",{text:sub}));
+    return href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",style:sty,"aria-label":txt+(sub?" "+sub:"")+" (s'ouvre dans un nouvel onglet)"},kids):h("button",{type:"button",style:sty,"aria-label":txt+(sub?" "+sub:""),onclick:fn},kids);
   }
-  function title(t){return h("h2",{text:t,style:"font-size:16px;margin:20px 2px 8px;color:var(--mut)"})}
-  function box(kids){return h("div",{style:"display:grid;gap:10px"},kids)}
-  function duo(kids){return h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px"},kids)}
+  function title(t){return h("h2",{text:t,style:"font-size:16px;margin:18px 2px 8px;color:var(--mut)"})}
+  function box(kids){return h("div",{style:"display:grid;gap:8px"},kids)}
+  function duo(kids){return h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},kids)}
   m.appendChild(h("div",{class:"card",style:"text-align:center;font-weight:600",text:ds+" · "+hm}));
   m.appendChild(title("Achats"));
   m.appendChild(box([tile("Achats",SECC.achats[0],go("achats"))]));
   m.appendChild(title("Ventes"));
-  m.appendChild(box([tile("Vinted",SECC.vinted[0],go("vinted")),duo([tile("Leboncoin Zulay",SECC.lbc[0],go("lbc","Zulay")),tile("Leboncoin Nelson",SECC.lbc[0],go("lbc","Nelson"))])]));
+  m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],go("lbc","Nelson"),null,"Nelson"),tile("Leboncoin",SECC.lbc[0],go("lbc","Zulay"),null,"Zulay")]),tile("Vinted",SECC.vinted[0],go("vinted"))]));
   m.appendChild(title("Sites"));
-  m.appendChild(box([duo([tile("Leboncoin Zulay",SECC.lbc[0],null,"https://www.leboncoin.fr/"),tile("Leboncoin Nelson",SECC.lbc[0],null,"https://www.leboncoin.fr/")]),tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("Whatnot","#FFF351",null,"https://www.whatnot.com/fr-FR")]));
+  m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Nelson"),tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Zulay")]),duo([tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("Whatnot","#FFF351",null,"https://www.whatnot.com/fr-FR")])]));
 }
 function render(){
   document.body.setAttribute("data-sec",sec);
