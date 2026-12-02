@@ -371,11 +371,30 @@ function render(){
     groups=group(list,function(i){return i.cat||"À classer"},byName);
   }
   else groups=group(list,function(i){return i.cat},view==="vendus"?byVente:byName);
-  groups.forEach(function(g){m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+g[1].length+")"}));
-    var lastc=null;g[1].forEach(function(i){
+  groups.forEach(function(g){
+    var fus=[];
+    if(sec==="achats"&&view==="tout"){var mp={};g[1].forEach(function(i){var k=(i.name||"").trim().toLowerCase();if(mp[k]){mp[k].push(i)}else{mp[k]=[i];fus.push(mp[k])}})}
+    else fus=g[1].map(function(i){return [i]});
+    m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+fus.length+")"}));
+    fus.forEach(function(arr){
+      if(arr.length>1){mergedRow(arr,m);return}
+      var i=arr[0];
       if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0&&false){var n=g[1].filter(function(x){return x.cat===i.cat}).length;m.appendChild(h("div",{style:"font-weight:700;margin:10px 2px 4px;color:var(--ink)",text:i.cat+" ("+n+")"}))}
-      m.appendChild(row(i))})});
+      m.appendChild(row(i))});});
   bar();
+}
+var openFus={};
+function mergedRow(arr,m){
+  var k=(arr[0].name||"").trim().toLowerCase();
+  var tot=arr.reduce(function(a,i){return a+reste(i)},0);
+  var withPhoto=arr.filter(function(i){return thumbOf(i)})[0]||arr[0];
+  var p=thumbOf(withPhoto);
+  var th=h("button",{class:"th",type:"button","aria-label":"Photos de "+withPhoto.name,onclick:function(){openSheet(withPhoto.id)}},[p?h("img",{src:imgSrc(p),alt:"",referrerpolicy:"no-referrer",loading:"lazy"}):h("span",{text:"+ photo"})]);
+  var isOpen=!!openFus[k];
+  var info=h("button",{class:"info",type:"button","aria-expanded":isOpen?"true":"false",onclick:function(){openFus[k]=!openFus[k];render()}},[h("div",{class:"nm",text:arr[0].name}),h("div",{class:"sub",text:(arr[0].cat?arr[0].cat+" · ":"")+arr.length+" achats regroupés · "+(isOpen?"toucher pour replier":"toucher pour voir le détail")})]);
+  var r=h("div",{class:"row"},[th,h("div",{style:"flex:1;min-width:0"},[info,h("div",{class:"ctl"},[h("div",{style:"font-weight:700;font-size:16px",text:"En stock au total : "+tot})])])]);
+  m.appendChild(r);
+  if(isOpen)arr.forEach(function(i){var x=row(i);x.style.marginLeft="14px";m.appendChild(x)});
 }
 function chiffres(all,m){
   function c(t,v,s){return h("div",{class:"card"},[h("div",{class:"sub",text:t}),h("div",{class:"big",text:v}),s?h("div",{class:"sub",text:s}):null])}
