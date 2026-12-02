@@ -105,8 +105,9 @@ body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff
 </head>
 <body>
 <header>
-  <div class="top"><img src="logo.png" alt="Logo Achat-Revente" width="40" height="40" style="border-radius:50%;flex:none"><h1>Achat-Revente</h1><button class="btn alt" id="homeBtn" hidden>Accueil</button><button class="btn alt" id="selBtn">Choisir</button><button class="btn" id="addBtn">+ Ajouter</button></div>
-  <div class="sec" id="sec" role="group" aria-label="Sections"></div>
+  <div class="top"><img src="logo.png" alt="Logo Achat-Revente" width="40" height="40" style="border-radius:50%;flex:none"><h1>Achat-Revente</h1><button class="btn alt" id="selBtn">Choisir</button><button class="btn" id="addBtn">+ Ajouter</button></div>
+  <button class="btn alt" id="homeBtn" type="button" style="width:100%;margin-top:8px" hidden>← Retour à l'accueil</button>
+  <div class="sec" id="sec" role="group" aria-label="Sections" hidden></div>
   <div class="sec" id="acc" role="group" aria-label="Comptes Leboncoin" hidden></div>
   <input class="search" id="q" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit">
   <div class="tabs" id="tabs" role="group" aria-label="Vues"></div>
@@ -319,15 +320,16 @@ function renderHome(){
   var ds=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,function(c){return c.toUpperCase()});
   var hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   function go(s,acc){return function(){sec=s;view=TABS[s][0][0];if(s==="lbc")lbcAcc=acc||"Tous";selMode=false;sel={};query="";$("#q").value="";home=false;render();window.scrollTo(0,0)}}
-  var st="display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;text-align:center;background:#fff;border-width:3px;border-style:solid;border-radius:12px;padding:8px 10px;min-height:48px;font-weight:700;font-size:16px;line-height:1.25;color:var(--ink);text-decoration:none";
+  var st="display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;text-align:center;border-width:3px;border-style:solid;border-radius:12px;padding:8px 10px;min-height:52px;font-weight:700;font-size:19px;line-height:1.25;text-decoration:none";
   function tile(txt,col,fn,href,sub){
-    var sty=st+";border-color:"+col+(col==="#FFF351"?";background:#FFF351;border-color:#111":"");
+    var sty=st+(col==="#FFF351"?";background:#FFF351;border-color:#111;color:#111":";background:"+col+";border-color:"+col+";color:#fff");
     var kids=[h("span",{text:txt})];if(sub)kids.push(h("span",{text:sub}));
     return href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",style:sty,"aria-label":txt+(sub?" "+sub:"")+" (s'ouvre dans un nouvel onglet)"},kids):h("button",{type:"button",style:sty,"aria-label":txt+(sub?" "+sub:""),onclick:fn},kids);
   }
   function title(t){return h("h2",{text:t,style:"font-size:16px;margin:18px 2px 8px;color:var(--mut)"})}
   function box(kids){return h("div",{style:"display:grid;gap:8px"},kids)}
   function duo(kids){return h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},kids)}
+  m.appendChild(h("div",{style:"text-align:center;margin:6px 0 12px"},[h("img",{src:"logo.png",alt:"Logo Achat-Revente",width:"110",height:"110",style:"border-radius:50%"})]));
   m.appendChild(h("div",{class:"card",style:"text-align:center;font-weight:600",text:ds+" · "+hm}));
   m.appendChild(title("Achats"));
   m.appendChild(box([tile("Achats",SECC.achats[0],go("achats"))]));
@@ -338,7 +340,7 @@ function renderHome(){
 }
 function render(){
   document.body.setAttribute("data-sec",sec);
-  var hh=home;$("#homeBtn").hidden=hh;$("#addBtn").hidden=hh;["#sec","#q","#tabs"].forEach(function(x){$(x).hidden=hh});
+  var hh=home;$("#homeBtn").hidden=hh;$("#addBtn").hidden=hh;["#q","#tabs"].forEach(function(x){$(x).hidden=hh});$("#sec").hidden=true;
   if(hh){$("#acc").hidden=true;$("#selBtn").hidden=true;$("#bar").hidden=true;renderHome();return}
   var all=merged().filter(function(i){return sec==="achats"?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
   if(sec==="vinted")all=all.filter(function(i){return view==="publier"||view==="vente"||view==="vendus"||view==="ventes"?true:true});
