@@ -13,7 +13,10 @@
 :root{--bg:#faf7f2;--card:#fff;--ink:#2a2420;--mut:#7a6f66;--line:#e8e0d6;--acc:#1f6fa8;--acc2:#e6f0f8;--warn:#b4531f;--r:14px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#0b2f55,#1f6fa8);padding:10px 12px 6px;border-bottom:0}
+header h1{color:#fff}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(14px + env(safe-area-inset-bottom));background:linear-gradient(90deg,#1f6fa8,#0b2f55);z-index:4;pointer-events:none}
+main{padding-bottom:30px}
 .top{display:flex;align-items:center;gap:8px}
 h1{font-size:20px;margin:0;flex:1}
 button{font:inherit;cursor:pointer}
@@ -89,8 +92,8 @@ body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff
 .chip.o{background:#fbeae1;color:var(--warn)}
 .chk{flex:none;width:26px;height:26px;min-height:0;padding:0}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
-.bar .btn{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(90deg,#1f6fa8,#0b2f55);border-top:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.bar .btn{flex:1;background:#fff;color:#0b2f55}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
 .sheet label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
@@ -183,7 +186,7 @@ function write(path,data){
   queue[path]=p;render();return p;
 }
 /* ---------- vues ---------- */
-var TABS_ACH={recevoir:[["valider","À recevoir"],["vendeurs","Vendeurs"],["depenses","Bilan"]],stock:[["tout","Tous les produits"],["stock","En stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"]]},achMode="recevoir";
+var TABS_ACH={recevoir:[["valider","À recevoir"],["vendeurs","Vendeurs"],["depenses","Bilan"]],stock:[["tout","Tous les produits"],["garde","Gardés"],["archive","Archives"],["lots","Lots"]]},achMode="recevoir";
 var TABS={achats:TABS_ACH.recevoir,vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
 function statut(it){
   if(it.src==="Whatnot"&&!it.recu&&it.statut==="En stock"&&(+it.sold||0)===0&&it.vente==="Pas encore en vente")return "À recevoir";
@@ -354,7 +357,10 @@ function renderHome(){
   m.appendChild(h("div",{style:"text-align:center;margin:6px 0 12px"},[h("img",{src:"logo.png",alt:"Logo Achat-Revente",width:"110",height:"110",style:"border-radius:50%"})]));
   m.appendChild(h("div",{class:"card",style:"text-align:center;font-weight:600",text:ds+" · "+hm}));
   m.appendChild(title("Achats"));
-  m.appendChild(box([tile("Achats",SECC.achats[0],go("achats"))]));
+  function goA(md){return function(){achMode=md;TABS.achats=TABS_ACH[md];go("achats")()}}
+  var tA=tile("Achat",SECC.achats[0],goA("recevoir")),tS=tile("En stock",SECC.achats[0],goA("stock"));
+  tA.style.background="linear-gradient(90deg,#0b2f55,#1f6fa8)";tS.style.background="linear-gradient(90deg,#1f6fa8,#0b2f55)";tA.style.borderColor=tS.style.borderColor="#0b2f55";
+  m.appendChild(box([duo([tA,tS])]));
   m.appendChild(title("Ventes"));
   m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],go("lbc","Tous")),tile("Vinted",SECC.vinted[0],go("vinted"))])]));
   m.appendChild(title("Sites"));
