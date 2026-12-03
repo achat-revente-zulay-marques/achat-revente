@@ -24,6 +24,9 @@ input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(
 textarea{min-height:70px}
 .search{margin:8px 0 6px}
 .sec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.modes button{border:3px solid transparent;border-radius:12px;padding:10px;min-height:50px;font-weight:700;font-size:18px;color:#fff;cursor:pointer}
+.modes button[aria-pressed=true]{border-color:#111;box-shadow:0 0 0 2px #fff inset}
 .sec button{border:2px solid var(--acc);border-radius:12px;padding:10px;min-height:46px;font-weight:700}
 .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
 .ctl select,.ctl input{min-height:40px;padding:6px 8px;width:auto;flex:1;min-width:110px}
@@ -109,6 +112,7 @@ body[data-sec=vinted] .row:not([class*=" k-"]) .th{background:#007782;color:#fff
   <button class="btn alt" id="homeBtn" type="button" style="width:100%;margin-top:8px" hidden>← Retour à l'accueil</button>
   <div class="sec" id="sec" role="group" aria-label="Sections" hidden></div>
   <div class="sec" id="acc" role="group" aria-label="Comptes Leboncoin" hidden></div>
+  <div class="modes" id="modes" role="group" aria-label="Achat ou stock" hidden></div>
   <input class="search" id="q" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit">
   <div class="tabs" id="tabs" role="group" aria-label="Vues"></div>
 </header>
@@ -179,7 +183,8 @@ function write(path,data){
   queue[path]=p;render();return p;
 }
 /* ---------- vues ---------- */
-var TABS={achats:[["tout","Tous les produits"],["valider","À recevoir"],["stock","En stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"],["vendeurs","Vendeurs"],["depenses","Bilan"]],vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
+var TABS_ACH={recevoir:[["valider","À recevoir"],["vendeurs","Vendeurs"],["depenses","Bilan"]],stock:[["tout","Tous les produits"],["stock","En stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"]]},achMode="recevoir";
+var TABS={achats:TABS_ACH.recevoir,vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
 function statut(it){
   if(it.src==="Whatnot"&&!it.recu&&it.statut==="En stock"&&(+it.sold||0)===0&&it.vente==="Pas encore en vente")return "À recevoir";
   if(isSold(it)&&(!it.statut||it.statut==="En stock"||it.statut==="En vente"||it.statut==="À vendre"||it.statut==="À mettre en vente"))return "Pas en stock";
@@ -267,6 +272,9 @@ function renderTabs(all){
   var S=$("#sec");S.textContent="";
   [["achats","Achats"],["vinted","Ventes Vinted"],["lbc","Ventes Leboncoin"]].forEach(function(x){var sc=SECC[x[0]],on=sec===x[0];S.appendChild(h("button",{type:"button",style:"border-color:"+sc[0]+";background:"+(on?sc[0]:"#fff")+";color:"+(on?sc[1]:sc[2]),"aria-pressed":on?"true":"false",onclick:function(){sec=x[0];view=TABS[sec][0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},[x[1]]))});
   $("#selBtn").hidden=(sec!=="achats");
+  var MD=$("#modes");MD.textContent="";MD.hidden=(sec!=="achats");
+  $("#addBtn").textContent=sec==="achats"?(achMode==="recevoir"?"+ Achat":"+ Produit"):"+ Ajouter";
+  if(sec==="achats")[["recevoir","Achat","linear-gradient(90deg,#0b2f55,#1f6fa8)"],["stock","En stock","linear-gradient(90deg,#1f6fa8,#0b2f55)"]].forEach(function(x){var on=achMode===x[0];MD.appendChild(h("button",{type:"button",style:"background:"+x[2],"aria-pressed":on?"true":"false",onclick:function(){achMode=x[0];TABS.achats=TABS_ACH[x[0]];view=TABS.achats[0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render();window.scrollTo(0,0)}},[(on?"✓ ":"")+x[1]]))});
   var A=$("#acc");A.textContent="";A.hidden=(sec!=="lbc");
   if(sec==="lbc")["Tous","Nelson","Zulay"].forEach(function(n){var on=lbcAcc===n,c=SECC.lbc;A.appendChild(h("button",{type:"button",style:"border-color:"+c[0]+";background:"+(on?c[0]:"#fff")+";color:"+(on?c[1]:c[2]),"aria-pressed":on?"true":"false",onclick:function(){lbcAcc=n;render()}},[n==="Tous"?"Tous":n]))});
   $("#tabs").style.setProperty("--tc",SECC[sec][0]);$("#tabs").style.setProperty("--tt",SECC[sec][1]);
@@ -355,7 +363,7 @@ function renderHome(){
 function render(){
   document.body.setAttribute("data-sec",sec);
   var hh=home;$("#homeBtn").hidden=hh;$("#addBtn").hidden=hh;["#q","#tabs"].forEach(function(x){$(x).hidden=hh});$("#sec").hidden=true;
-  if(hh){$("#acc").hidden=true;$("#selBtn").hidden=true;$("#bar").hidden=true;renderHome();return}
+  if(hh){$("#modes").hidden=true;$("#acc").hidden=true;$("#selBtn").hidden=true;$("#bar").hidden=true;renderHome();return}
   var all=merged().filter(function(i){return sec==="achats"?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
   if(sec==="vinted")all=all.filter(function(i){return view==="publier"||view==="vente"||view==="vendus"||view==="ventes"?true:true});
   renderTabs(all);var m=$("#main");m.textContent="";
@@ -536,7 +544,7 @@ function openSheet(id){
     h("button",{class:"btn alt",type:"button",style:"margin-top:6px",onclick:function(){copy(f.descr.value)}},["Copier le descriptif"]),
     h("label",{text:"Notes"}),(function(){var t=h("textarea",{},[]);t.value=it.notes||"";f.notes=t;return t})(),
     h("div",{class:"g2",style:"margin-top:14px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Fermer"]),h("button",{class:"btn",type:"button",onclick:function(){var p=readItem(it,f,true);p.vars=vrows.map(function(r){return {d:r.d.value.trim(),c:r.c.value.trim(),t:r.t.value.trim(),q:num(r.q.value)||0,s:num(r.s.value)||0,p:r.p||""}}).filter(function(v){return v.d||v.c||v.t||v.q||v.s});if(p.vars.length){p.qty=p.vars.reduce(function(a,v){return a+v.q},0);p.sold=p.vars.reduce(function(a,v){return a+v.s},0)}if(p.statut==="Reçu"){p.statut="En stock";p.recu=true}else if(RECEP.indexOf(p.statut)>=0&&p.statut!=="À recevoir"){p.recu=false;if(p.statut==="Cadeau")p.giveaway=true}if(PL[p.statut]){if(p.statut===statutAch(it)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}else{var mm=PL[p.statut];p.statut=mm[0];p.vente=mm[1];p.recu=true}}else if(/^(Vendu|Expédi)/.test(p.statut)){if(it.statut===undefined)delete p.statut;else p.statut=it.statut}ov.remove();if(p.statut==="Archiver")p.statut="Archivé";save(it,p).then(function(){toast("Enregistré")})}},["Enregistrer"])]),
-    h("div",{style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove();save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")})}},["Archiver ce produit"])])
+    h("div",{style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove();save(it,{statut:"Archivé"}).then(function(){toast("Rangé dans les Archives")})}},["Archiver ce produit"]),h("button",{class:"btn alt",type:"button",style:"margin-top:8px;width:100%",onclick:function(){ov.remove();confirmBox("Supprimer « "+it.name+" » ? Il disparaît de ta liste.",function(){save(it,{del:true}).then(function(){toast("Produit supprimé")})})}},["Supprimer ce produit"])])
   ]);
   ov.appendChild(sheet);$("#layer").appendChild(ov);try{history.pushState({sh:1},"")}catch(e){}
 }
@@ -577,7 +585,7 @@ $("#q").addEventListener("input",function(e){query=e.target.value;render()});
 $("#homeBtn").addEventListener("click",function(){home=true;selMode=false;sel={};render();window.scrollTo(0,0)});
 $("#selBtn").addEventListener("click",function(){selMode=!selMode;if(!selMode)sel={};this.textContent=selMode?"Fermer":"Choisir";render()});
 $("#addBtn").addEventListener("click",function(){
-  ask("Nom du nouveau produit","",function(v){if(!v)return;var id="n"+Date.now();var it={id:id,name:v,src:"Autre",lieu:"",seller:"",order:"",date:new Date().toISOString().slice(0,10),achat:null,frais:0,cat:"À classer",qty:1,sold:0,etat:"Très bon état (occasion)",vente:sec==="achats"?"Pas encore en vente":VL()[0],prevu:null,reel:null,lot:"",couleur:"",recu:true,notes:""};if(sec!=="achats")it.statut="À mettre en vente";if(sec==="lbc"&&lbcAcc!=="Tous")it.compte=lbcAcc;extra[id]=it;write("extra/"+id,it);openSheet(id)});
+  ask("Nom du nouveau produit","",function(v){if(!v)return;var id="n"+Date.now();var it={id:id,name:v,src:"Autre",lieu:"",seller:"",order:"",date:new Date().toISOString().slice(0,10),achat:null,frais:0,cat:"À classer",qty:1,sold:0,etat:"Très bon état (occasion)",vente:sec==="achats"?"Pas encore en vente":VL()[0],prevu:null,reel:null,lot:"",couleur:"",recu:true,notes:""};if(sec==="achats"&&achMode==="recevoir"){it.recu=false;it.statut="À recevoir"}if(sec!=="achats")it.statut="À mettre en vente";if(sec==="lbc"&&lbcAcc!=="Tous")it.compte=lbcAcc;extra[id]=it;write("extra/"+id,it);openSheet(id)});
 });
 function codeGet(){try{return localStorage.getItem("ar_code")||""}catch(e){return ""}}
 function codeSet(v){try{localStorage.setItem("ar_code",v)}catch(e){}}
