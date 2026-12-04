@@ -266,6 +266,8 @@ function filt(all,v){
     default:return sec==="achats"?all.filter(function(i){var t=statut(i);return t!=="Pas en stock"&&t!=="Archivé"&&t!=="Gardé pour nous"&&RECEP.indexOf(t)<0}):all;
   }
 }
+var CONS_ORD={"PlayStation":1,"Switch":2,"Xbox":3};
+function byConsole(a,b){if(a.cat==="Jeux vidéo"&&b.cat==="Jeux vidéo"){var x=CONS_ORD[a.console]||9,y=CONS_ORD[b.console]||9;if(x!==y)return x-y}return byName(a,b)}
 function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function byVente(a,b){return (b.dateVente||"").localeCompare(a.dateVente||"")||byName(a,b)}
@@ -392,7 +394,7 @@ function render(){
   else if(view==="lots"){groups=group(list,function(i){return i.lot},byName)}
   else if(view==="vendeurs"){groups=group(list.filter(function(i){return i.src==="Whatnot"}),function(i){return i.seller},byDateDesc)}
   else if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0){
-    groups=group(list,function(i){return i.cat||"À classer"},byName);
+    groups=group(list,function(i){return i.cat||"À classer"},byConsole);
   }
   else groups=group(list,function(i){return i.cat},view==="vendus"?byVente:byName);
   groups.forEach(function(g){
