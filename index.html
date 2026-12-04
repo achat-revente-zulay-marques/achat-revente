@@ -268,7 +268,7 @@ function filt(all,v){
 }
 var CONS_ORD={"PlayStation":1,"Switch":2,"Xbox":3};
 function consOf(i){if(i.console)return i.console;var n=String(i.name||"");if(/playstation|\bps\s?[1-5]\b/i.test(n))return "PlayStation";if(/switch/i.test(n))return "Switch";if(/xbox/i.test(n))return "Xbox";return ""}
-function byConsole(a,b){if(a.cat==="Jeux vidéo"&&b.cat==="Jeux vidéo"){var x=CONS_ORD[consOf(a)]||9,y=CONS_ORD[consOf(b)]||9;if(x!==y)return x-y}return byName(a,b)}
+function byConsole(a,b){if(a.cat==="Jeux vidéo"&&b.cat==="Jeux vidéo"){var x=CONS_ORD[consOf(a)]||9,y=CONS_ORD[consOf(b)]||9;if(x!==y)return x-y;var u=(a.typ==="Accessoire"?1:0),v=(b.typ==="Accessoire"?1:0);if(u!==v)return u-v}return byName(a,b)}
 function byName(a,b){return a.name.localeCompare(b.name,"fr",{sensitivity:"base",numeric:true})}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function byVente(a,b){return (b.dateVente||"").localeCompare(a.dateVente||"")||byName(a,b)}
@@ -307,7 +307,7 @@ function row(it){
     
     if(it.lot)s.push("lot : "+it.lot);if(it.couleur)s.push(it.couleur);if(it.taille)s.push("taille "+it.taille);
   }
-  if(it.console)s.unshift(it.console+(it.cver?" "+it.cver:""));if(it.cat)s.unshift(it.cat);
+  if(it.typ)s.unshift(it.typ);if(it.console)s.unshift(it.console+(it.cver?" "+it.cver:""));if(it.cat)s.unshift(it.cat);
   var lp=0,lpT=null;var info=h("button",{class:"info",type:"button",onclick:function(){if(lp){lp=0;return}selMode?toggle(it.id):openSheet(it.id)},ontouchstart:function(){if(sec!=="achats"||selMode)return;lpT=setTimeout(function(){lp=1;selMode=true;sel[it.id]=1;$("#selBtn").textContent="Fermer";render()},600)},ontouchend:function(){clearTimeout(lpT)},ontouchmove:function(){clearTimeout(lpT)},oncontextmenu:function(e){e.preventDefault()}},[h("div",{class:"nm",text:it.name}),h("div",{class:"sub",text:s.join(" · ")})]);
   var ctl=h("div",{class:"ctl"},[]);
   if(sec==="achats"){
@@ -398,14 +398,19 @@ function render(){
     groups=group(list,function(i){return i.cat||"À classer"},byConsole);
   }
   else groups=group(list,function(i){return i.cat},view==="vendus"?byVente:byName);
+  KIDS={};
+  (function(){var al=merged(),ids={};al.forEach(function(i){ids[i.id]=1});al.forEach(function(i){if(i.par&&ids[i.par]&&i.par!==i.id)(KIDS[i.par]=KIDS[i.par]||[]).push(i)});Object.keys(KIDS).forEach(function(k){KIDS[k].sort(byName)})})();
+  if(!selMode&&!query&&sec==="achats"&&(view==="tout"||view==="garde")){groups=groups.map(function(g){return [g[0],g[1].filter(function(i){return !(i.par&&KIDS[i.par]&&KIDS[i.par].indexOf(i)>=0)})]})}
   groups.forEach(function(g){
     var fus=[];
     if(sec==="achats"&&(view==="tout"||view==="garde")&&!selMode){var mp={};g[1].forEach(function(i){var k=fusKey(i.name);if(k&&i.console)k+="|"+i.console+"|"+(i.cver||"");if(!k){fus.push([i]);return}if(mp[k]){mp[k].push(i)}else{mp[k]=[i];fus.push(mp[k])}})}
     else fus=g[1].map(function(i){return [i]});
     m.appendChild(h("h2",{text:(g[0]==="Don"?"Dons":g[0])+" ("+fus.length+")"}));
-    var lastC=null;
+    var lastC=null,lastA=false;
     fus.forEach(function(arr){
-      if(g[0]==="Jeux vidéo"){var cc=consOf(arr[0])||"Console non choisie";if(cc!==lastC){lastC=cc;m.appendChild(h("div",{style:"font-weight:700;margin:10px 2px 4px;color:var(--ink)",text:cc}))}}
+      if(g[0]==="Jeux vidéo"){var cc=consOf(arr[0])||"Console non choisie";if(cc!==lastC){lastC=cc;lastA=false;m.appendChild(h("div",{style:"font-weight:700;margin:10px 2px 4px;color:var(--ink)",text:cc}))}
+        if(arr[0].typ==="Accessoire"&&!lastA){lastA=true;m.appendChild(h("div",{style:"font-weight:700;margin:8px 2px 4px 10px;color:var(--ink)",text:"Accessoires"+(consOf(arr[0])?" "+consOf(arr[0]):"")}))}}
+      if(arr.length===1&&KIDS[arr[0].id]&&!selMode&&!query&&sec==="achats"&&(view==="tout"||view==="garde")){annRow(arr[0],KIDS[arr[0].id],m);return}
       if(arr.length>1){mergedRow(arr,m,fusKey(arr[0].name));return}
       var i=arr[0];
       if(sec==="achats"&&["tout","stock","garde","archive"].indexOf(view)>=0&&false){var n=g[1].filter(function(x){return x.cat===i.cat}).length;m.appendChild(h("div",{style:"font-weight:700;margin:10px 2px 4px;color:var(--ink)",text:i.cat+" ("+n+")"}))}
@@ -413,6 +418,7 @@ function render(){
   bar();
 }
 var openFus={};
+var KIDS={};
 var catFilter="Toutes";
 function fusKey(n){
   var k=String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/#\s*\d+/g," ").replace(/\s+/g," ").trim();
@@ -449,6 +455,25 @@ function fusionner(arr){
   var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[h("div",{class:"sheet"},[h("h2",{text:"Fusionner les "+arr.length+" lignes « "+prim.name+" » en une seule ?"}),h("div",{class:"sub",text:"Stock total : "+tot+" · Prix payé total : "+eur(achat+frais)+". Les autres lignes sont retirées de la liste."}),h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Non, garder"]),h("button",{class:"btn",type:"button",onclick:function(){ov.remove();ok()}},["Oui, fusionner"])])])]);
   $("#layer").appendChild(ov);
 }
+function annRow(p,kids,m){
+  var k="ann"+p.id,isOpen=!!openFus[k];
+  m.appendChild(row(p));
+  m.appendChild(h("button",{class:"btn alt",type:"button","aria-expanded":isOpen?"true":"false",style:"margin:-4px 0 8px 14px;width:calc(100% - 14px)",onclick:function(){openFus[k]=!openFus[k];render()}},[(isOpen?"▾ ":"▸ ")+kids.length+" annonce"+(kids.length>1?"s":"")+" dedans"+(isOpen?" (toucher pour replier)":" (toucher pour voir)")]));
+  if(isOpen)kids.forEach(function(i){var x=row(i);x.style.marginLeft="14px";m.appendChild(x)});
+}
+function annSel(){var a=selItems();if(a.length<2)return;
+  var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[]);
+  var sh=h("div",{class:"sheet"},[h("h2",{text:"Quelle est l'annonce du lot ?"}),h("div",{class:"sub",text:"Touche l'annonce du lot : les autres iront dedans. Rien n'est supprimé, chaque annonce garde sa fiche."})]);
+  a.forEach(function(p){sh.appendChild(h("button",{class:"btn alt",type:"button",style:"display:block;width:100%;margin-top:8px;text-align:left",onclick:function(){
+    ov.remove();selMode=false;sel={};$("#selBtn").textContent="Choisir";
+    var ps=[];a.forEach(function(o){if(o.id===p.id)ps.push(save(o,{par:""}));else{ps.push(save(o,{par:p.id}));(KIDS[o.id]||[]).forEach(function(c){ps.push(save(c,{par:p.id}))})}});
+    openFus["ann"+p.id]=true;render();
+    Promise.all(ps).then(function(){toast((a.length-1)+" annonce"+(a.length>2?"s":"")+" rangée"+(a.length>2?"s":"")+" dans « "+p.name+" »")})}},[p.name]))});
+  sh.appendChild(h("button",{class:"btn",type:"button",style:"margin-top:12px",onclick:function(){ov.remove()}},["Annuler"]));
+  ov.appendChild(sh);$("#layer").appendChild(ov)}
+function annOut(){var a=selItems().filter(function(i){return i.par});if(!a.length){toast("Coche d'abord une annonce rangée dans un lot");return}
+  selMode=false;sel={};$("#selBtn").textContent="Choisir";
+  Promise.all(a.map(function(o){return save(o,{par:""})})).then(function(){toast(a.length+" annonce"+(a.length>1?"s":"")+" sortie"+(a.length>1?"s":"")+" du lot")});render()}
 function mergedRow(arr,m,key){
   var k=key||(arr[0].name||"").trim().toLowerCase();
   var tot=arr.reduce(function(a,i){return a+reste(i)},0);
@@ -492,6 +517,8 @@ function bar(){
   if(sec==="achats"&&achMode==="stock"){
     b.appendChild(h("button",{class:"btn",type:"button",disabled:n<2,onclick:fusSel},["Fusionner ("+n+")"]));
     b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:archSel},["Archiver ("+n+")"]));
+    b.appendChild(h("button",{class:"btn",type:"button",disabled:n<2,onclick:annSel},["Ranger dans une annonce ("+n+")"]));
+    b.appendChild(h("button",{class:"btn alt",type:"button",disabled:!n,onclick:annOut},["Sortir de l'annonce"]));
   }
   b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:dupSel},["Dupliquer ("+n+")"]));
   b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:makeLot},["Faire un lot ("+n+")"]));
@@ -609,7 +636,7 @@ function openSheet(id){
       });
       return h("div",{},[go,res])})():null),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Catégorie"}),sel_("cat",catOpts()),(function(){var e=h("input",{type:"text",placeholder:"Précise la catégorie",style:"margin-top:6px"});e.hidden=(f.cat.value!=="Autre");f.catAutre=e;f.cat.addEventListener("change",function(){e.hidden=(f.cat.value!=="Autre")});return e})()]),h("div",{},[h("label",{text:"État"}),sel_("etat",ETATS)])]),
-    (function(){var w=h("div",{class:"g2"},[h("div",{},[h("label",{text:"Console"}),sel_("console",["","Switch","Xbox","PlayStation"])]),h("div",{},[h("label",{text:"Version (Switch 1 ou 2, PlayStation 4 ou 5, Xbox 1, 2, 3…)"}),sel_("cver",["","1","2","3","4","5","6"])])]);w.hidden=(f.cat.value!=="Jeux vidéo"&&!f.console.value);f.cat.addEventListener("change",function(){w.hidden=(f.cat.value!=="Jeux vidéo"&&!f.console.value)});return w})(),
+    (function(){var w=h("div",{class:"g2"},[h("div",{},[h("label",{text:"Console"}),sel_("console",["","Switch","Xbox","PlayStation"])]),h("div",{},[h("label",{text:"Version (Switch 1 ou 2, PlayStation 4 ou 5, Xbox 1, 2, 3…)"}),sel_("cver",["","1","2","3","4","5","6"])]),h("div",{},[h("label",{text:"Type (vide = un jeu)"}),sel_("typ",["","Accessoire"])])]);w.hidden=(f.cat.value!=="Jeux vidéo"&&!f.console.value);f.cat.addEventListener("change",function(){w.hidden=(f.cat.value!=="Jeux vidéo"&&!f.console.value)});return w})(),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Quantité achetée (au total)"}),inp("qty","number",{inputmode:"numeric",min:"0"})]),h("div",{},[h("label",{text:"Déjà vendues"}),inp("sold","number",{inputmode:"numeric",min:"0"})])]),
     h("div",{class:"g2"},[h("div",{},[h("label",{text:"Couleur"}),inp("couleur")]),h("div",{},[h("label",{text:"Taille (ex. M, 38, 3-4 ans)"}),inp("taille")])]),
     reste_,vwrap,
@@ -637,7 +664,7 @@ function openSheet(id){
 function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n}
 function withConsole(n,c,v,old){var re=/\s*[-\u2013]\s*(Switch|Xbox|PlayStation)(\s\d)?\s*$/i;if(!c&&!old)return n;var b=n.replace(re,"").trim()||n;return c?b+" - "+c+(v?" "+v:""):b}
 function readItem(it,f,patchOnly){
-  var p={compte:f.compte.value,lieu:f.lieu.value,ou:f.lieu.value==="Autre"?f.ou.value.trim():"",statut:f.statut.value,name:withConsole(f.name.value.trim()||it.name,f.console?f.console.value:"",f.cver?f.cver.value:"",it.console),cat:((f.cat.value==="Autre"&&f.catAutre.value.trim())?f.catAutre.value.trim():f.cat.value),etat:f.etat.value,qty:num(f.qty.value)||0,sold:num(f.sold.value)||0,vente:f.vente.value,prevu:num(f.prevu.value),reel:num(f.reel.value),estMin:num(f.estMin.value),estMax:num(f.estMax.value),est:num(f.est.value),estSrc:f.estSrc.value,lot:f.lot.value.trim(),couleur:f.couleur.value.trim(),taille:f.taille.value.trim(),notes:f.notes.value,descr:f.descr.value,console:f.console?f.console.value:"",cver:f.cver?f.cver.value:""};
+  var p={compte:f.compte.value,lieu:f.lieu.value,ou:f.lieu.value==="Autre"?f.ou.value.trim():"",statut:f.statut.value,name:withConsole(f.name.value.trim()||it.name,f.console?f.console.value:"",f.cver?f.cver.value:"",it.console),cat:((f.cat.value==="Autre"&&f.catAutre.value.trim())?f.catAutre.value.trim():f.cat.value),etat:f.etat.value,qty:num(f.qty.value)||0,sold:num(f.sold.value)||0,vente:f.vente.value,prevu:num(f.prevu.value),reel:num(f.reel.value),estMin:num(f.estMin.value),estMax:num(f.estMax.value),est:num(f.est.value),estSrc:f.estSrc.value,lot:f.lot.value.trim(),couleur:f.couleur.value.trim(),taille:f.taille.value.trim(),notes:f.notes.value,descr:f.descr.value,console:f.console?f.console.value:"",cver:f.cver?f.cver.value:"",typ:f.typ?f.typ.value:""};
   if(f.achat){p.achat=num(f.achat.value);p.frais=num(f.frais.value)||0}
   if(f.recu)p.recu=f.recu.checked;
   if(f.gratuit)p.gratuit=f.gratuit.checked;
