@@ -386,7 +386,7 @@ function render(){
     var names=Object.keys(cnt).sort(function(a,b){if(a==="À classer")return -1;if(b==="À classer")return 1;if(a==="Autre")return 1;if(b==="Autre")return -1;return a.localeCompare(b,"fr")});
     if(catFilter!=="Toutes"&&cnt[catFilter]===undefined)names.unshift(catFilter);
     var opts2=[h("option",{value:"Toutes",selected:catFilter==="Toutes",text:"Toutes les catégories ("+list.length+")"})].concat(names.map(function(c){return h("option",{value:c,selected:c===catFilter,text:c+" ("+(cnt[c]||0)+")"})}));
-    m.appendChild(h("select",{"aria-label":"Choisir une catégorie",style:"width:100%;box-sizing:border-box;font-size:17px;padding:10px;margin:0 0 10px;border-radius:10px;border:2px solid #1f6fa8",onchange:function(e){catFilter=e.target.value;render()}},opts2));
+    document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");m.appendChild(h("div",{style:"position:sticky;top:var(--hh,0px);z-index:4;background:var(--bg);padding:6px 0 4px;margin:0 0 6px"},[h("select",{"aria-label":"Choisir une catégorie",style:"width:100%;box-sizing:border-box;font-size:17px;padding:10px;margin:0;border-radius:10px;border:2px solid #1f6fa8",onchange:function(e){catFilter=e.target.value;render()}},opts2)]));
     if(catFilter!=="Toutes")list=list.filter(function(i){return (i.cat||"À classer")===catFilter});
   }
   if(!list.length){m.appendChild(h("div",{class:"empty",text:"Rien à afficher ici pour le moment."}));bar();return}
