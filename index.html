@@ -493,6 +493,7 @@ function bar(){
     b.appendChild(h("button",{class:"btn",type:"button",disabled:n<2,onclick:fusSel},["Fusionner ("+n+")"]));
     b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:archSel},["Archiver ("+n+")"]));
   }
+  b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:dupSel},["Dupliquer ("+n+")"]));
   b.appendChild(h("button",{class:"btn",type:"button",disabled:!n,onclick:makeLot},["Faire un lot ("+n+")"]));
   b.appendChild(h("button",{class:"btn alt",type:"button",disabled:!n,onclick:removeLot},["Sortir du lot"]));
   b.appendChild(h("button",{class:"btn alt",type:"button",onclick:function(){selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},["✕ Fermer"]));
@@ -510,6 +511,16 @@ function makeLot(){
 }
 function selItems(){var all=merged();return Object.keys(sel).map(function(id){return all.filter(function(x){return x.id===id})[0]}).filter(Boolean)}
 function fusSel(){var a=selItems();if(a.length<2){toast("Coche au moins 2 produits");return}fusionner(a)}
+function dupSel(){var a=selItems();if(!a.length)return;
+  var d=new Date().toLocaleDateString("fr-FR"),ps=[];
+  a.forEach(function(it,k){var id="n"+Date.now()+k+Math.floor(Math.random()*1000),c=JSON.parse(JSON.stringify(it));
+    delete c.del;c.id=id;c.name=String(it.name||"")+" (copie)";c.sold=0;c.reel=null;c.dateVente="";
+    if(c.vars)c.vars=c.vars.map(function(v){v.s=0;v.v=false;return v});
+    c.notes=((it.notes?it.notes+"\n":"")+"Copie du "+d).slice(0,1500);
+    extra[id]=c;ps.push(write("extra/"+id,c))});
+  selMode=false;sel={};$("#selBtn").textContent="Choisir";render();
+  Promise.all(ps).then(function(){toast(a.length+" copie"+(a.length>1?"s":"")+" créée"+(a.length>1?"s":"")+" : elle"+(a.length>1?"s sont":" est")+" à la fin du nom avec (copie)")});
+}
 function archSel(){var a=selItems();if(!a.length)return;
   var ov=h("div",{class:"ov",onclick:function(e){if(e.target===ov)ov.remove()}},[h("div",{class:"sheet"},[h("h2",{text:"Archiver "+a.length+" produit"+(a.length>1?"s":"")+" ?"}),h("div",{class:"sub",text:"Ils vont dans l'onglet Archives. Tu pourras les retrouver."}),h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){ov.remove()}},["Non"]),h("button",{class:"btn",type:"button",onclick:function(){ov.remove();selMode=false;sel={};$("#selBtn").textContent="Choisir";a.reduce(function(pr,o){return pr.then(function(){return save(o,{statut:"Archivé"})})},Promise.resolve()).then(function(){toast(a.length+" rangé"+(a.length>1?"s":"")+" dans les Archives");render()})}},["Oui, archiver"])])])]);
   $("#layer").appendChild(ov)}
