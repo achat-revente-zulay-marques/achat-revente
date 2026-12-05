@@ -767,9 +767,9 @@ function checkPending(){
   var it=merged().filter(function(i){return i.aValider&&!pvSkip[i.id]})[0];if(!it)return;
   var a=it.aValider||{};
   var inp=h("input",{type:"number",inputmode:"decimal",step:"0.01","aria-label":"Prix vendu",value:a.prix==null?"":String(a.prix)});
-  var ov=h("div",{class:"ov",id:"pvPop"},[h("div",{class:"sheet"},[h("h2",{text:"Vendu ? "+it.name}),h("div",{class:"note",text:a.texte||"Une vente semble avoir eu lieu."}),h("label",{text:"Prix vendu (€) : vérifie-le"}),inp,
+  var ov=h("div",{class:"ov",id:"pvPop"},[h("div",{class:"sheet"},[h("h2",{text:"Vendu ? "+it.name}),h("div",{class:"note",text:(a.texte||"Une vente semble avoir eu lieu.")+(+a.qty>1?" Quantité retirée du stock : "+a.qty+".":"")}),h("label",{text:"Prix vendu (€) : vérifie-le"}),inp,
     h("div",{class:"g2",style:"margin-top:12px"},[h("button",{class:"btn alt",type:"button",onclick:function(){pvSkip[it.id]=1;ov.remove();checkPending()}},["Plus tard"]),
-      h("button",{class:"btn",type:"button",onclick:function(){var pr=num(inp.value);var sold=(+it.sold||0)+1;var r=(+it.reel||0)+(pr||0);var patch={sold:sold,dateVente:today(),reel:(pr==null&&it.reel==null)?null:r,aValider:null};if(sold>=(+it.qty||1))patch.vente=onLbc(it)?"Vendu sur Leboncoin":"Vendu sur Vinted";ov.remove();save(it,patch).then(function(){toast("Vente validée");checkPending()})}},["Oui, vendu"])]),
+      h("button",{class:"btn",type:"button",onclick:function(){var pr=num(inp.value);if(pr==null||!(pr>0)){toast("Indique le prix vendu pour valider");inp.focus();return}var sold=(+it.sold||0)+(+a.qty>0?+a.qty:1);var r=(+it.reel||0)+(pr||0);var patch={sold:sold,dateVente:today(),reel:(pr==null&&it.reel==null)?null:r,aValider:null};if(sold>=(+it.qty||1))patch.vente=onLbc(it)?"Vendu sur Leboncoin":"Vendu sur Vinted";ov.remove();save(it,patch).then(function(){toast("Vente validée");checkPending()})}},["Oui, vendu"])]),
     h("button",{class:"btn red",type:"button",style:"width:100%;margin-top:8px",onclick:function(){ov.remove();save(it,{aValider:null}).then(function(){toast("Noté : pas vendu");checkPending()})}},["Non, pas vendu"])])]);
   $("#layer").appendChild(ov);
 }
