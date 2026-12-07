@@ -265,7 +265,7 @@ function filt(all,v){
     case"valider":return all.filter(function(i){return inRecep(i)&&statut(i)!=="Remboursement"});
     case"rembourse":return all.filter(function(i){return statut(i)==="Remboursement"});
     case"stock":return all.filter(function(i){return statut(i)==="En stock"});
-    case"stk":return all.filter(function(i){if(statut(i)!=="En stock")return false;return !all.some(function(o){return o.par===i.id&&o.id!==i.id})});
+    case"stk":return all.filter(function(i){var t=statut(i);if(t==="Pas en stock"||t==="Archivé"||t==="Gardé pour nous"||RECEP.indexOf(t)>=0)return false;if(reste(i)<=0)return false;return !all.some(function(o){return o.par===i.id&&o.id!==i.id})});
     case"garde":return all.filter(function(i){return statut(i)==="Gardé pour nous"});
     case"archive":return sec==="achats"?all.filter(function(i){var t=statut(i);return t==="Pas en stock"||t==="Archivé"}):all.filter(inSec);
     case"publier":return all.filter(function(i){return i.vente===VL()[0]&&accOK(i)});
