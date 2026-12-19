@@ -145,7 +145,7 @@ function kind(it){var l=lieu(it);if(!l)return "";return LIEUX.indexOf(l)>=0?l:"A
 function lieuTxt(it){var k=kind(it);if(k!=="Autre")return k;var o=it.ou||(lieu(it)!=="Autre"?lieu(it):"");return o?"Autre : "+o:"Autre"}
 var VV=["À publier sur Vinted","En vente sur Vinted","Vendu sur Vinted","Expédié (Vinted)"];
 var LL=["En vente sur Leboncoin","Vendu sur Leboncoin"];
-var SECC={achats:["#1f6fa8","#fff","#1f6fa8"],vinted:["#007782","#fff","#007782"],lbc:["#EC5A13","#fff","#EC5A13"]};
+var SECC={achats:["#1f6fa8","#fff","#1f6fa8"],vinted:["#007782","#fff","#007782"],lbc:["#EC5A13","#fff","#EC5A13"],bilan:["#6a3fa0","#fff","#6a3fa0"]};
 function VL(){return sec==="lbc"?LL:VV}
 function onLbc(i){return i.vente.indexOf("Leboncoin")>=0}
 var lbcAcc="Tous",home=true;
@@ -186,8 +186,8 @@ function write(path,data){
   queue[path]=p;render();return p;
 }
 /* ---------- vues ---------- */
-var TABS_ACH={recevoir:[["valider","À recevoir"],["rembourse","Remboursements"],["vendeurs","Vendeurs"],["depenses","Bilan"]],stock:[["tout","Tous les produits"],["stk","Stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"]]},achMode="recevoir";
-var TABS={achats:TABS_ACH.recevoir,vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]]};
+var TABS_ACH={recevoir:[["valider","À recevoir"],["rembourse","Remboursements"],["vendeurs","Vendeurs"]],stock:[["tout","Tous les produits"],["stk","Stock"],["garde","Gardés"],["archive","Archives"],["lots","Lots"]]},achMode="recevoir";
+var TABS={achats:TABS_ACH.recevoir,vinted:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],lbc:[["vente","En vente"],["vendus","Vendus"],["archive","Archivé"],["ventes","CA"]],bilan:[["depenses","Bilan"]]};
 function statut(it){
   if(it.src==="Whatnot"&&!it.recu&&it.statut==="En stock"&&(+it.sold||0)===0&&it.vente==="Pas encore en vente")return "À recevoir";
   if(isSold(it)&&(!it.statut||it.statut==="En stock"||it.statut==="En vente"||it.statut==="À vendre"||it.statut==="À mettre en vente"))return "Pas en stock";
@@ -286,10 +286,10 @@ function byDate(a,b){return (a.date||"9999").localeCompare(b.date||"9999")||byNa
 function group(list,keyf,sortf){var m={};list.forEach(function(i){var k=keyf(i)||"(vide)";(m[k]=m[k]||[]).push(i)});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"fr")}).map(function(k){return[k,m[k].sort(sortf)]})}
 function renderTabs(all){
   var S=$("#sec");S.textContent="";
-  [["achats","Achats"],["vinted","Ventes Vinted"],["lbc","Ventes Leboncoin"]].forEach(function(x){var sc=SECC[x[0]],on=sec===x[0];S.appendChild(h("button",{type:"button",style:"border-color:"+sc[0]+";background:"+(on?sc[0]:"#fff")+";color:"+(on?sc[1]:sc[2]),"aria-pressed":on?"true":"false",onclick:function(){sec=x[0];view=TABS[sec][0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},[x[1]]))});
+  [["achats","Achats"],["vinted","Ventes Vinted"],["lbc","Ventes Leboncoin"],["bilan","Bilan"]].forEach(function(x){var sc=SECC[x[0]],on=sec===x[0];S.appendChild(h("button",{type:"button",style:"border-color:"+sc[0]+";background:"+(on?sc[0]:"#fff")+";color:"+(on?sc[1]:sc[2]),"aria-pressed":on?"true":"false",onclick:function(){sec=x[0];view=TABS[sec][0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render()}},[x[1]]))});
   $("#selBtn").hidden=(sec!=="achats");
   var MD=$("#modes");MD.textContent="";MD.hidden=(sec!=="achats");
-  $("#addBtn").textContent="Ajouter";
+  $("#addBtn").textContent="Ajouter";$("#addBtn").hidden=(sec==="bilan");
   if(sec==="achats")[["recevoir","Achat","linear-gradient(90deg,#0b2f55,#1f6fa8)"],["stock","En stock","linear-gradient(90deg,#1f6fa8,#0b2f55)"]].forEach(function(x){var on=achMode===x[0];MD.appendChild(h("button",{type:"button",style:"background:"+x[2],"aria-pressed":on?"true":"false",onclick:function(){achMode=x[0];TABS.achats=TABS_ACH[x[0]];view=TABS.achats[0][0];selMode=false;sel={};$("#selBtn").textContent="Choisir";render();window.scrollTo(0,0)}},[(on?"✓ ":"")+x[1]]))});
   var A=$("#acc");A.textContent="";A.hidden=(sec!=="lbc");
   if(sec==="lbc")["Tous","Nelson","Zulay"].forEach(function(n){var on=lbcAcc===n,c=SECC.lbc;A.appendChild(h("button",{type:"button",style:"border-color:"+c[0]+";background:"+(on?c[0]:"#fff")+";color:"+(on?c[1]:c[2]),"aria-pressed":on?"true":"false",onclick:function(){lbcAcc=n;render()}},[n==="Tous"?"Tous":n]))});
@@ -376,6 +376,8 @@ function renderHome(){
   m.appendChild(box([duo([tA,tS])]));
   m.appendChild(title("Ventes"));
   m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],go("lbc","Tous")),tile("Vinted",SECC.vinted[0],go("vinted"))])]));
+  m.appendChild(title("Bilan"));
+  m.appendChild(box([tile("Bilan",SECC.bilan[0],go("bilan"))]));
   m.appendChild(title("Sites"));
   m.appendChild(box([duo([tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Nelson"),tile("Leboncoin",SECC.lbc[0],null,"https://www.leboncoin.fr/","Zulay")]),duo([tile("Vinted",SECC.vinted[0],null,"https://www.vinted.fr/"),tile("Whatnot","#FFF351",null,"https://www.whatnot.com/fr-FR")])]));
 }
@@ -383,7 +385,7 @@ function render(){
   document.body.setAttribute("data-sec",sec);
   var hh=home;$("#homeBtn").hidden=hh;$("#addBtn").hidden=hh;["#q","#tabs"].forEach(function(x){$(x).hidden=hh});$("#sec").hidden=true;
   if(hh){$("#modes").hidden=true;$("#acc").hidden=true;$("#selBtn").hidden=true;$("#bar").hidden=true;renderHome();return}
-  var all=merged().filter(function(i){return sec==="achats"?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
+  var all=merged().filter(function(i){return (sec==="achats"||sec==="bilan")?!i.gratuit:(view==="archive"?statut(i)==="Archivé":statut(i)!=="Archivé")});
   if(sec==="vinted")all=all.filter(function(i){return view==="publier"||view==="vente"||view==="vendus"||view==="ventes"?true:true});
   renderTabs(all);var m=$("#main");m.textContent="";
   var q=query.trim().toLowerCase();
