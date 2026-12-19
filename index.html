@@ -525,7 +525,8 @@ function bilanCA(){
   var B={Leboncoin:0,Vinted:0,Autres:0,SP:0};
     merged().forEach(function(i){var r=+i.reel||0;(i.ventesLog||[]).forEach(function(e){var p=+e.p||0;r-=p;if(e.c==="Sur place")B.SP+=p;else if(e.c==="Leboncoin")B.Leboncoin+=p;else B.Vinted+=p});if(!(r>0.004))return;if(i.vente==="Vendu sur place")B.SP+=r;else if(onLbc(i))B.Leboncoin+=r;else if(i.vente.indexOf("Vinted")>=0)B.Vinted+=r;else B.Autres+=r});
   var D=extra["zz-depart-ca"];
-  if(D&&D.depart){var dp=D.depart;B={Leboncoin:+dp.l||0,Vinted:+dp.v||0,Autres:0,SP:+dp.s||0};
+  var dp=(D&&D.depart)||{date:"2026-12-19",v:470.6,l:94,s:30};
+  {B={Leboncoin:+dp.l||0,Vinted:+dp.v||0,Autres:0,SP:+dp.s||0};
     merged().forEach(function(i){(i.ventesLog||[]).forEach(function(e){if(!(e.d>dp.date))return;var p=+e.p||0;if(e.c==="Sur place")B.SP+=p;else if(e.c==="Leboncoin")B.Leboncoin+=p;else B.Vinted+=p})})}
   return B}
 function departCard(m){
@@ -555,11 +556,11 @@ function chiffres(all,m){
     function tri(t,o){return h("div",{class:"card"},[h("h2",{text:t,style:"text-align:center;margin:0 0 8px"}),h("div",{class:"cols3"},o.map(function(x){return h("div",{},[h("div",{class:"big",text:eur(x[1])}),h("div",{class:"sub",text:x[0]})])}))])}
     m.appendChild(h("div",{class:"card"},[h("h2",{text:"En stock",style:"text-align:center;margin:0 0 8px"}),h("div",{class:"big",style:"text-align:center",text:String(st)}),h("div",{class:"sub",style:"text-align:center",text:"pièce(s) encore à vendre"})]));
     m.appendChild(tri("Dépenses (frais de port compris)",[["Leboncoin",D.Leboncoin],["Vinted",D.Vinted],["Whatnot",D.Whatnot]]));
-    m.appendChild(tri("Bénéfices (encaissé)",[["Leboncoin",B.Leboncoin],["Vinted",B.Vinted],["Sur place",B.SP]].concat(B.Autres>0.004?[["Autres",B.Autres]]:[])));
+    m.appendChild(tri("Bénéfices (encaissé)",[["Leboncoin",B.Leboncoin],["Vinted",B.Vinted],["Sur place",B.SP]]));
     var nr=wn.filter(function(i){return statut(i)==="À recevoir"}).length;
     if(nr)m.appendChild(h("div",{class:"note",text:nr+" achat(s) Whatnot à recevoir : dans « À recevoir », choisis « Reçu » quand le colis est arrivé."}));
   }else{
-    var BB=bilanCA();m.appendChild(h("div",{class:"card"},[h("h2",{text:"Chiffre d'affaires encaissé",style:"text-align:center;margin:0 0 8px"}),h("div",{class:"cols3"},[["Leboncoin",BB.Leboncoin],["Vinted",BB.Vinted],["Sur place",BB.SP]].map(function(x){return h("div",{},[h("div",{class:"big",text:eur(x[1])}),h("div",{class:"sub",text:x[0]})])})),h("div",{class:"sub",style:"text-align:center;margin-top:8px",text:"Total : "+eur(BB.Leboncoin+BB.Vinted+BB.SP+BB.Autres)})]));
+    var BB=bilanCA();m.appendChild(h("div",{class:"card"},[h("h2",{text:"Chiffre d'affaires encaissé",style:"text-align:center;margin:0 0 8px"}),h("div",{class:"cols3"},[["Leboncoin",BB.Leboncoin],["Vinted",BB.Vinted],["Sur place",BB.SP]].map(function(x){return h("div",{},[h("div",{class:"big",text:eur(x[1])}),h("div",{class:"sub",text:x[0]})])})),h("div",{class:"sub",style:"text-align:center;margin-top:8px",text:"Total : "+eur(BB.Leboncoin+BB.Vinted+BB.SP)})]));
     all=all.filter(inSec);enc=all.reduce(function(a,i){return a+(+i.reel||0)},0);var nv=all.filter(isSold).length,ne=all.filter(function(i){return i.vente.indexOf("En vente")===0}).length;
     m.appendChild(h("div",{class:"cols"},[c(sec==="lbc"?"Encaissé sur Leboncoin":"Encaissé sur Vinted",eur(enc),"prix réellement vendus notés"),c("Articles vendus",String(nv)),c("Articles en vente",String(ne))]));
     m.appendChild(h("div",{class:"note",text:"Pour chaque article vendu, note le prix réellement encaissé dans « Vendu à (€) », car Vinted ne l'affiche pas sur le profil."}));
