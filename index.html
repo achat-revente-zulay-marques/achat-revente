@@ -524,8 +524,24 @@ function mergedRow(arr,m,key){
 function bilanCA(){
   var B={Leboncoin:0,Vinted:0,Autres:0,SP:0};
     merged().forEach(function(i){var r=+i.reel||0;(i.ventesLog||[]).forEach(function(e){var p=+e.p||0;r-=p;if(e.c==="Sur place")B.SP+=p;else if(e.c==="Leboncoin")B.Leboncoin+=p;else B.Vinted+=p});if(!(r>0.004))return;if(i.vente==="Vendu sur place")B.SP+=r;else if(onLbc(i))B.Leboncoin+=r;else if(i.vente.indexOf("Vinted")>=0)B.Vinted+=r;else B.Autres+=r});
+  var D=extra["zz-depart-ca"];
+  if(D&&D.depart){var dp=D.depart;B={Leboncoin:+dp.l||0,Vinted:+dp.v||0,Autres:0,SP:+dp.s||0};
+    merged().forEach(function(i){(i.ventesLog||[]).forEach(function(e){if(!(e.d>dp.date))return;var p=+e.p||0;if(e.c==="Sur place")B.SP+=p;else if(e.c==="Leboncoin")B.Leboncoin+=p;else B.Vinted+=p})})}
   return B}
+function departCard(m){
+  var D=extra["zz-depart-ca"],dp=(D&&D.depart)||{date:"2026-12-19",v:470.6,l:94,s:30};
+  function ni(v,l){return h("input",{type:"number",inputmode:"decimal",step:"0.01",value:String(v),"aria-label":l})}
+  var iv=ni(dp.v,"Vinted au point de départ"),il=ni(dp.l,"Leboncoin au point de départ"),is=ni(dp.s,"Sur place au point de départ");
+  var id=h("input",{type:"date",value:dp.date,"aria-label":"Date du point de départ"});
+  m.appendChild(h("div",{class:"card"},[h("h2",{text:"Point de départ du chiffre d'affaires",style:"margin:0 0 6px"}),
+    h("div",{class:"sub",text:"Ces montants sont la base. Les ventes notées avec « Vendu » après cette date s'y ajoutent."+(D&&D.depart?" Enregistré.":" Pas encore enregistré.")}),
+    fld("Date",id),fld("Vinted",iv,true),fld("Leboncoin",il,true),fld("Sur place",is,true),
+    h("button",{class:"btn",type:"button",style:"margin-top:8px;width:100%",onclick:function(){
+      var o={id:"zz-depart-ca",name:"Point de départ du chiffre d'affaires",del:true,depart:{date:id.value||"2026-12-19",v:num(iv.value)||0,l:num(il.value)||0,s:num(is.value)||0}};
+      extra["zz-depart-ca"]=o;write("extra/zz-depart-ca",o).then(function(){toast("Point de départ enregistré");render()})}},["Enregistrer le point de départ"])]));
+}
 function chiffres(all,m){
+  departCard(m);
   function c(t,v,s){return h("div",{class:"card"},[h("div",{class:"sub",text:t}),h("div",{class:"big",text:v}),s?h("div",{class:"sub",text:s}):null])}
   var wn=all.filter(function(i){return i.src==="Whatnot"});
   var dep=wn.reduce(function(a,i){return a+(+i.achat||0)+(+i.frais||0)-(+i.rembourse||0)},0);
