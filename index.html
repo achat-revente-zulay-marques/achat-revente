@@ -150,7 +150,7 @@ function VL(){return sec==="lbc"?LL:VV}
 function onLbc(i){return i.vente.indexOf("Leboncoin")>=0}
 var lbcAcc="Tous",home=true;
 function accOK(i){return sec!=="lbc"||lbcAcc==="Tous"||i.compte===lbcAcc}
-function inSec(i){return i.vente!=="Vendu sur place"&&(sec==="lbc"?onLbc(i):!onLbc(i))&&accOK(i)}
+function inSec(i){return i.vente.indexOf("sur place")<0&&i.vente!=="En vente autre"&&(sec==="lbc"?onLbc(i):!onLbc(i))&&accOK(i)}
 var $=function(s){return document.querySelector(s)};
 function h(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){var v=attrs[k];if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,"");else if(v!==false&&v!=null)e.setAttribute(k,v)}(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
 function toast(t){var o=h("div",{class:"toast",text:t,role:"status"});document.body.appendChild(o);setTimeout(function(){o.remove()},2200)}
@@ -322,6 +322,23 @@ function row(it){
   if(sec==="achats"){
     var SL=(view==="valider"||inRecep(it))?RECOPT:STATUTS;
     var sl=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){setStatut(it,sl.value)}},SL.concat(SL.indexOf(statutAch(it))<0?[statutAch(it)]:[]).map(function(o){return h("option",{value:o,selected:o===statutAch(it),text:o})}));
+    var stk=(achMode==="stock"&&!(view==="valider"||inRecep(it)));
+    if(stk){
+      var curS=isSold(it)?"Vendu":(statut(it)==="Gardé pour nous"?"Gardé pour nous":(statut(it)==="Archivé"?"Archivé":(statut(it)==="Pas en stock"?"Pas en stock":"En stock")));
+      var SL2=["En stock","Pas en stock","Vendu","Gardé pour nous","Archivé"];
+      sl=h("select",{"aria-label":"Statut de "+it.name,onchange:function(){var v=sl.value;
+        if(v==="Vendu"){render();vendreSheet(it);return}
+        if(v==="En stock"){var pp={statut:"En stock",recu:true};if(isSold(it))pp.vente="Pas encore en vente";save(it,pp);return}
+        setStatut(it,v==="Archivé"?"Archiver":v)}},SL2.map(function(o){return h("option",{value:o,selected:o===curS,text:o})}));
+      var curV2=it.vente.indexOf("Leboncoin")>=0&&it.vente.indexOf("Vendu")!==0?"Leboncoin":(it.vente.indexOf("Vinted")>=0&&it.vente.indexOf("Vendu")!==0&&it.vente.indexOf("Expédi")!==0?"Vinted":(it.vente==="En vente sur place"?"Sur place":(it.vente==="En vente autre"?"En vente autre":"Pas en vente")));
+      var ev=h("select",{"aria-label":"En vente sur : "+it.name,onchange:function(){var v=ev.value,pp;
+        if(v==="Leboncoin")pp={statut:"En vente",vente:"En vente sur Leboncoin",recu:true};
+        else if(v==="Vinted")pp={statut:"En vente",vente:"En vente sur Vinted",recu:true};
+        else if(v==="Sur place")pp={statut:"En vente",vente:"En vente sur place",recu:true};
+        else if(v==="En vente autre")pp={statut:"En vente",vente:"En vente autre",recu:true};
+        else pp={vente:"Pas encore en vente",statut:(it.statut==="En vente"||it.statut==="À mettre en vente")?"En stock":it.statut};
+        save(it,pp)}},["Pas en vente","Vinted","Leboncoin","Sur place","En vente autre"].map(function(o){return h("option",{value:o,selected:o===curV2,text:o})}));
+    }
     var rbk=(statut(it)==="Remboursement")?h("input",{type:"number",inputmode:"decimal",step:"0.01",value:it.rembourse==null?"":String(it.rembourse),"aria-label":"Montant remboursé de "+it.name,onchange:function(e){save(it,{rembourse:num(e.target.value)})}}):null;
     var q=h("input",{type:"number",inputmode:"numeric",min:"0",value:String(it.qty==null?"":it.qty),"aria-label":"Quantité achetée de "+it.name,style:"max-width:84px;min-width:70px;flex:none",onchange:function(){save(it,{qty:num(q.value)||0})}});
     var la=h("select",{"aria-label":"Acheté chez, pour "+it.name,onchange:function(){var v=la.value;save(it,{lieu:v,ou:v==="Autre"?(it.ou||""):""});if(v==="Autre")ask("Où l'as-tu acheté ?",it.ou||"",function(o){save(it,{lieu:"Autre",ou:(o||"").trim()})})}},[h("option",{value:"",text:"Non précisé"})].concat(LIEUX.map(function(o){return h("option",{value:o,selected:o===kind(it),text:o})})));
@@ -330,7 +347,7 @@ function row(it){
     var ca=h("select",{"aria-label":"Catégorie de "+it.name,onchange:function(){save(it,{cat:ca.value})}},catOpts().concat(it.cat&&catOpts().indexOf(it.cat)<0?[it.cat]:[]).map(function(o){return h("option",{value:o,selected:o===(it.cat||"À classer"),text:o})}));
     var co=h("input",{type:"text",value:it.couleur||"","aria-label":"Couleur de "+it.name,onchange:function(){save(it,{couleur:co.value.trim()})}});
     var ta=h("input",{type:"text",value:it.taille||"","aria-label":"Taille de "+it.name,onchange:function(){save(it,{taille:ta.value.trim()})}});
-    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2),h("div",{class:"sub",style:"grid-column:1/-1",text:(function(d){return d?"compté le "+d.slice(8,10)+"/"+d.slice(5,7):""})(it.majStock)})]),rbk?h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Montant remboursé",rbk,true)]):null,h("div",{class:"vctl v3"},[fld("Catégorie",ca),fld("Couleur",co),fld("Taille",ta)]),
+    ctl=h("div",{class:"ctl2"},[h("div",{class:"vctl v3"},[fld("Statut",sl),fld("Acheté chez",la),fld("Stock",sq2)]),(stk?h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("En vente",ev)]):null),h("div",{class:"vctl v3"},[h("div",{class:"sub",style:"grid-column:1/-1",text:(function(d){return d?"compté le "+d.slice(8,10)+"/"+d.slice(5,7):""})(it.majStock)})]),rbk?h("div",{class:"vctl",style:"grid-template-columns:1fr"},[fld("Montant remboursé",rbk,true)]):null,h("div",{class:"vctl v3"},[fld("Catégorie",ca),fld("Couleur",co),fld("Taille",ta)]),
       h("div",{style:"font-size:12px;color:var(--mut);margin-top:6px"},["Prix trouvés"+(it.estSrc?" sur "+it.estSrc:"")+" :"]),
       h("div",{class:"vctl v3"},[pf("estMin","Mini"),pf("estMax","Maxi"),pf("est","Estimé")]),h("button",{class:"btn",type:"button",style:"margin-top:8px;width:100%","aria-label":"Vendu : "+it.name,onclick:function(){vendreSheet(it)}},["Vendu"])]);
   }else{
